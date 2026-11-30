@@ -1726,6 +1726,72 @@ class EditorActivity : AppCompatActivity() {
         btnAnalyze.setOnClickListener { aiAnalyse(autoCut = false) }
         btnAutoCut.setOnClickListener { aiAnalyse(autoCut = true) }
         btnSilence.setOnClickListener { buangJeda() }
+        setupAiSettings()
+    }
+
+    /**
+     * The clipper's AI configuration, now living in the editor: same Prefs,
+     * same keys, so existing users keep their saved endpoint and model.
+     */
+    private fun setupAiSettings() {
+        val base = findViewById<EditText>(R.id.edSetBase)
+        val key = findViewById<EditText>(R.id.edSetKey)
+        val model = findViewById<Spinner>(R.id.edSetModel)
+        val target = findViewById<EditText>(R.id.edSetTarget)
+        val count = findViewById<EditText>(R.id.edSetCount)
+        val state = findViewById<TextView>(R.id.edSetState)
+        base.setText(Prefs.baseUrl(this))
+        key.setText(Prefs.apiKey(this))
+        target.setText(Prefs.targetSeconds(this).toString())
+        count.setText(Prefs.clipCount(this).toString())
+        val saved = Prefs.model(this)
+        model.adapter = android.widget.ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item,
+            if (saved.isNotBlank()) listOf(saved) else listOf(getString(R.string.btn_models))
+        )
+        findViewById<Button>(R.id.edBtnLoadModels).setOnClickListener {
+            val b = base.text.toString().trim()
+            val k = key.text.toString().trim()
+            if (k.isBlank()) {
+                toast(getString(R.string.msg_need_key))
+                return@setOnClickListener
+            }
+            state.text = getString(R.string.msg_loading_models)
+            lifecycleScope.launch {
+                try {
+                    val models = withContext(Dispatchers.IO) {
+                        com.kamiclip.kaminarich.AiClient.fetchModels(b, k)
+                    }
+                    if (models.isNotEmpty()) {
+                        model.adapter = android.widget.ArrayAdapter(
+                            this@EditorActivity,
+                            android.R.layout.simple_spinner_dropdown_item, models
+                        )
+                        val idx = models.indexOf(Prefs.model(this@EditorActivity))
+                        if (idx >= 0) model.setSelection(idx)
+                        state.text = getString(R.string.msg_models_found, models.size)
+                    } else {
+                        state.text = getString(R.string.msg_no_models)
+                    }
+                } catch (e: Exception) {
+                    state.text = getString(R.string.msg_model_failed, e.message ?: "")
+                }
+            }
+        }
+        findViewById<Button>(R.id.edBtnSaveSettings).setOnClickListener {
+            val item = model.selectedItem as? String ?: ""
+            val chosen = if (item == getString(R.string.btn_models)) "" else item
+            Prefs.save(
+                this,
+                base.text.toString().trim(),
+                key.text.toString().trim(),
+                chosen
+            )
+            Prefs.setTargetSeconds(this, target.text.toString().toIntOrNull() ?: 60)
+            Prefs.setClipCount(this, count.text.toString().toIntOrNull() ?: 0)
+            state.text = getString(R.string.msg_config_saved)
+            toast(getString(R.string.msg_config_saved))
+        }
     }
 
     private var silenceJob: Job? = null
@@ -2354,6 +2420,14 @@ class EditorActivity : AppCompatActivity() {
                         }
                     }
                     status.text = getString(R.string.ed_export_done, out.absolutePath)
+                    // The finished export joins the media bin, so it can be
+                    // re-opened and clipped again like any other asset.
+                    val probe = withContext(Dispatchers.IO) { MediaLibrary.probe(out) }
+                    if (probe != null && project.assets.none { it.path == probe.path }) {
+                        val asset = EditorBridge.assetFrom(this@EditorActivity, probe)
+                        project = project.copy(assets = project.assets + asset)
+                        renderMediaBin()
+                    }
                     runOnUiThread {
                         AlertDialog.Builder(this@EditorActivity)
                             .setMessage(getString(R.string.ed_export_done, out.absolutePath))
