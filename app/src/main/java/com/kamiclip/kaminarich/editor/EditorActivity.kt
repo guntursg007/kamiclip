@@ -419,6 +419,16 @@ class EditorActivity : AppCompatActivity() {
                     if (src != null && project.assets.none { it.path == src.file }) {
                         val asset = EditorBridge.assetFrom(this@EditorActivity, src)
                         project = project.copy(assets = project.assets + asset)
+                        if (s.transcript.isNotBlank()) {
+                            // Keep the fetched subtitles with the asset, so
+                            // analysis and captions survive an app restart.
+                            val text = s.transcript
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                EditorBridge.saveTranscript(
+                                    this@EditorActivity, asset, text
+                                )
+                            }
+                        }
                         renderMediaBin()
                     }
                 }
@@ -622,16 +632,26 @@ class EditorActivity : AppCompatActivity() {
         audioPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) importUri(uri)
         }
+        subtitlePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val asset = subtitleTarget
+            if (uri != null && asset != null) {
+                attachSubtitleFile(asset, uri, pendingCaptions)
+            }
+        }
     }
 
     private lateinit var importPicker: androidx.activity.result.ActivityResultLauncher<Array<String>>
     private lateinit var audioPicker: androidx.activity.result.ActivityResultLauncher<Array<String>>
+    private lateinit var subtitlePicker: androidx.activity.result.ActivityResultLauncher<Array<String>>
+    private var subtitleTarget: MediaAsset? = null
+    private var pendingCaptions = true
 
     private fun setupToolbar() {
         findViewById<Button>(R.id.edBtnImport).setOnClickListener {
             importPicker.launch(arrayOf("video/*", "audio/*"))
         }
         findViewById<View>(R.id.edBtnYoutube).setOnClickListener { showYoutubeDialog() }
+        findViewById<Button>(R.id.edBtnSubtitle).setOnClickListener { showSubtitleDialog() }
         findViewById<Button>(R.id.edBtnImportAudio).setOnClickListener {
             audioPicker.launch(arrayOf("audio/*"))
         }
@@ -1919,6 +1939,172 @@ class EditorActivity : AppCompatActivity() {
             }
         }
         dialog.show()
+    }
+
+    // ------------------------------------------------------------ subtitles
+
+    /**
+     * Subtitle entry point in the media pane: fetch the transcript from a
+     * YouTube link, or attach a local SRT/VTT file. Either way the text feeds
+     * AI analysis, and optionally lands on the caption track.
+     */
+    private fun showSubtitleDialog() {
+        val asset = project.assets.firstOrNull {
+            it.kind == AssetKind.VIDEO || it.kind == AssetKind.IMAGE
+        } ?: run {
+            toast(getString(R.string.ed_ai_need_media))
+            return
+        }
+        subtitleTarget = asset
+        val urlInput = EditText(this).apply {
+            hint = getString(R.string.ed_sub_url_hint)
+            setText("https://")
+        }
+        val captions = android.widget.CheckBox(this).apply {
+            text = getString(R.string.ed_sub_captions)
+            isChecked = true
+        }
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(0))
+            addView(urlInput)
+            addView(captions)
+            addView(TextView(this@EditorActivity).apply {
+                text = getString(R.string.ed_sub_caption_note)
+                setTextColor(getColor(R.color.ed_text_muted))
+                textSize = 11f
+                setPadding(0, dp(8), 0, 0)
+            })
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.ed_sub_title, asset.displayName))
+            .setView(layout)
+            .setPositiveButton(getString(R.string.ed_sub_fetch_yt)) { _, _ ->
+                val url = urlInput.text.toString().trim()
+                if (!url.contains("youtu")) {
+                    toast(getString(R.string.ed_yt_bad_url))
+                    return@setPositiveButton
+                }
+                fetchYoutubeSubtitle(asset, url, captions.isChecked)
+            }
+            .setNeutralButton(getString(R.string.ed_sub_pick_file)) { _, _ ->
+                pendingCaptions = captions.isChecked
+                try {
+                    subtitlePicker.launch(arrayOf("text/*", "application/x-subrip", "*/*"))
+                } catch (e: Exception) {
+                    toast(getString(R.string.sub_failed))
+                }
+            }
+            .setNegativeButton(getString(R.string.ed_cancel), null)
+            .show()
+    }
+
+    private fun fetchYoutubeSubtitle(asset: MediaAsset, url: String, withCaptions: Boolean) {
+        toast(getString(R.string.ed_sub_fetching))
+        lifecycleScope.launch {
+            val transcript = try {
+                com.kamiclip.kaminarich.YouTubeExtractor.fetchTranscript(url) {}
+            } catch (e: Exception) {
+                ""
+            }
+            if (transcript.isBlank()) {
+                toast(getString(R.string.ed_sub_none))
+                return@launch
+            }
+            withContext(Dispatchers.IO) {
+                EditorBridge.saveTranscript(this@EditorActivity, asset, transcript)
+            }
+            val lines = transcript.lines().count { it.isNotBlank() }
+            toast(getString(R.string.ed_sub_saved, lines))
+            if (withCaptions) {
+                addCaptionsToTimeline(asset, EditorBridge.cuesFromTranscript(transcript))
+            }
+        }
+    }
+
+    private fun attachSubtitleFile(asset: MediaAsset, uri: Uri, withCaptions: Boolean) {
+        lifecycleScope.launch {
+            val raw = withContext(Dispatchers.IO) {
+                try {
+                    contentResolver.openInputStream(uri)?.use {
+                        it.readBytes().toString(Charsets.UTF_8)
+                    }.orEmpty()
+                } catch (e: Exception) {
+                    ""
+                }
+            }
+            if (raw.isBlank() || VttParser.parse(raw).isBlank()) {
+                toast(getString(R.string.sub_failed))
+                return@launch
+            }
+            val cues = withContext(Dispatchers.IO) {
+                EditorBridge.attachSubtitle(this@EditorActivity, asset, raw)
+            }
+            toast(getString(R.string.ed_sub_saved, cues.size))
+            if (withCaptions) addCaptionsToTimeline(asset, cues)
+        }
+    }
+
+    /**
+     * Places subtitle cues on the caption track, aligned to where the asset
+     * sits on the timeline. Without a timeline clip there is no anchor: the
+     * transcript still feeds analysis, but no captions are placed.
+     */
+    private fun addCaptionsToTimeline(
+        asset: MediaAsset,
+        cues: List<EditorBridge.SubtitleCue>
+    ) {
+        if (cues.isEmpty()) return
+        val anchor = project.timeline.clips
+            .filter { it.assetId == asset.id }
+            .minByOrNull { it.startFrame }
+        if (anchor == null) {
+            toast(getString(R.string.ed_sub_need_timeline))
+            return
+        }
+        var tl = project.timeline
+        var track = tl.tracks.firstOrNull { it.type == TrackType.CAPTION }
+        if (track == null) {
+            track = Track(
+                id = "cap${System.nanoTime().toString(36)}",
+                type = TrackType.CAPTION,
+                name = getString(R.string.ed_track_caption),
+                index = (tl.tracks.maxOfOrNull { it.index } ?: 0) + 1
+            )
+            tl = tl.copy(tracks = tl.tracks + track)
+        }
+        val fps = project.fps
+        val speed = if (anchor.speed.value > 0.0) anchor.speed.value else 1.0
+        val newClips = mutableListOf<Clip>()
+        for (cue in cues) {
+            val relStartSrc = Frames.roundFrame(cue.start, fps) - anchor.sourceInFrame
+            val relEndSrc = Frames.roundFrame(cue.end, fps) - anchor.sourceInFrame
+            if (relEndSrc <= 0) continue
+            val startTl = (relStartSrc.coerceAtLeast(0L) / speed).toLong()
+            val endTl = (relEndSrc / speed).toLong()
+            if (startTl >= anchor.durationFrames) continue
+            val dur = (endTl.coerceAtMost(anchor.durationFrames) - startTl)
+                .coerceAtLeast(EditEngine.MIN_CLIP_FRAMES)
+            newClips.add(
+                Clip(
+                    id = newClipId(),
+                    assetId = "",
+                    trackId = track.id,
+                    startFrame = anchor.startFrame + startTl,
+                    durationFrames = dur,
+                    sourceInFrame = 0L,
+                    name = cue.text.take(24),
+                    text = TextStyle(text = cue.text)
+                )
+            )
+        }
+        if (newClips.isEmpty()) {
+            toast(getString(R.string.ed_sub_need_timeline))
+            return
+        }
+        commit("captions", tl.copy(clips = tl.clips + newClips))
+        renderAll()
+        toast(getString(R.string.ed_sub_captions_done, newClips.size))
     }
 
     private fun showExportDialog() {
