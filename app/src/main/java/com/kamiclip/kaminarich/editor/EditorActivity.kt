@@ -478,24 +478,36 @@ class EditorActivity : AppCompatActivity() {
     }
 
     private fun setupTabs() {
+        tabMedia.setOnClickListener { selectTab(0) }
+        tabAudio.setOnClickListener { selectTab(1) }
+        tabText.setOnClickListener { selectTab(2) }
+        tabAi.setOnClickListener { selectTab(3) }
+        selectTab(selectedTab)
+    }
+
+    private fun selectTab(index: Int) {
+        selectedTab = index
         val tabs = listOf(tabMedia, tabAudio, tabText, tabAi)
         val panes = listOf(paneMedia, paneAudio, paneText, paneAi)
-        fun select(i: Int) {
-            selectedTab = i
-            tabs.forEachIndexed { j, b ->
-                b.isSelected = i == j
-                b.setTextColor(
-                    if (i == j) Color.WHITE else getColor(R.color.ed_text_secondary)
-                )
-                panes[j].visibility = if (i == j) View.VISIBLE else View.GONE
-            }
-            sheetTitle.text = tabs[i].text
+        tabs.forEachIndexed { j, b ->
+            b.isSelected = index == j
+            b.setTextColor(
+                if (index == j) Color.WHITE else getColor(R.color.ed_text_secondary)
+            )
+            panes[j].visibility = if (index == j) View.VISIBLE else View.GONE
         }
-        tabMedia.setOnClickListener { select(0) }
-        tabAudio.setOnClickListener { select(1) }
-        tabText.setOnClickListener { select(2) }
-        tabAi.setOnClickListener { select(3) }
-        select(selectedTab)
+        sheetTitle.text = tabs[index].text
+    }
+
+    /** Opens the AI tools in place: sheet on compact, side rail on wide. */
+    private fun openAiPanel() {
+        if (focusMode) toggleFocusMode()
+        if (isWide) {
+            if (sheetGroup.visibility == View.VISIBLE) closeSheet()
+            selectTab(3)
+        } else {
+            openSheet(tabAi)
+        }
     }
 
     private fun setupNav() {
@@ -503,6 +515,7 @@ class EditorActivity : AppCompatActivity() {
         btnRedo.setOnClickListener { redo() }
         btnClippers.setOnClickListener { startActivity(Intent(this, MainActivity::class.java)) }
         btnExport.setOnClickListener { showExportDialog() }
+        findViewById<Button>(R.id.edToolAi).setOnClickListener { openAiPanel() }
         projectName.setOnClickListener { showRenameDialog() }
         filterAll.setOnClickListener { setFilter(Filter.ALL) }
         filterVideo.setOnClickListener { setFilter(Filter.VIDEO) }

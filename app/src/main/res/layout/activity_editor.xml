@@ -301,6 +301,15 @@
                         android:drawableTint="@color/ed_text_secondary"
                         android:text="@string/ed_tool_ripple" />
 
+                    <Button
+                        android:id="@+id/edToolAi"
+                        style="@style/EdToolButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableStart="@drawable/ic_ai_16"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tab_ai_short" />
+
                     <Space
                         android:layout_width="@dimen/ed_space_lg"
                         android:layout_height="1dp" />
