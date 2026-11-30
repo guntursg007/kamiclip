@@ -40,7 +40,8 @@
     <string name="ed_ai_autocut">Auto-cut dead air</string>
     <string name="ed_ai_suggestions">AI suggestions</string>
     <string name="ed_ai_need_media">Import a video into the media bin first.</string>
-    <string name="ed_ai_need_key">Set your AI key in the Clippers tab first.</string>
+    <string name="ed_ai_need_key">Set your AI key in the AI settings above first.</string>
+    <string name="ed_set_title">AI settings</string>
     <string name="ed_ai_running">Analysing</string>
     <string name="ed_ai_done">%1$d suggestions ready</string>
     <string name="ed_ai_empty">No suggestions came back.</string>
