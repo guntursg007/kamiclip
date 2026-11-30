@@ -33,7 +33,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.kamiclip.kaminarich.JobBus
-import com.kamiclip.kaminarich.MainActivity
 import com.kamiclip.kaminarich.Prefs
 import com.kamiclip.kaminarich.R
 import com.kamiclip.kaminarich.VttParser
@@ -81,7 +80,6 @@ class EditorActivity : AppCompatActivity() {
     private lateinit var saveState: TextView
     private lateinit var btnUndo: ImageButton
     private lateinit var btnRedo: ImageButton
-    private lateinit var btnClippers: ImageButton
     private lateinit var btnExport: Button
     private lateinit var btnProperties: Button
 
@@ -202,6 +200,37 @@ class EditorActivity : AppCompatActivity() {
         renderAll()
         timelineScrollH.post { ensurePlayheadVisible() }
         observeJobBus()
+        handleShareIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
+    }
+
+    /**
+     * A link shared from another app lands here: the editor is the only
+     * entry point, so a shared YouTube link goes straight into the fetch
+     * flow and the video arrives in the media bin via JobBus.
+     */
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return
+        val shared = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        val link = Regex("https?://\\S+").find(shared)?.value ?: return
+        intent.action = null
+        if (!link.contains("youtu")) {
+            toast(getString(R.string.ed_yt_bad_url))
+            return
+        }
+        if (JobBus.state.value.busy) {
+            toast(getString(R.string.msg_busy))
+            return
+        }
+        com.kamiclip.kaminarich.ClipService.startFetch(
+            this, link, Prefs.downloadHeight(this)
+        )
+        toast(getString(R.string.ed_yt_running, 0))
     }
 
     private fun applyWindowInsets() {
@@ -223,7 +252,6 @@ class EditorActivity : AppCompatActivity() {
         saveState = findViewById(R.id.edSaveState)
         btnUndo = findViewById<View>(R.id.edBtnUndo) as ImageButton
         btnRedo = findViewById<View>(R.id.edBtnRedo) as ImageButton
-        btnClippers = findViewById<View>(R.id.edBtnClippers) as ImageButton
         btnExport = findViewById(R.id.edBtnExport)
         btnProperties = findViewById(R.id.edBtnProperties)
         tabMedia = findViewById(R.id.edTabMedia)
@@ -577,7 +605,6 @@ class EditorActivity : AppCompatActivity() {
     private fun setupNav() {
         btnUndo.setOnClickListener { undo() }
         btnRedo.setOnClickListener { redo() }
-        btnClippers.setOnClickListener { confirmOpenClippers() }
         btnExport.setOnClickListener { showExportDialog() }
         btnProperties.setOnClickListener { showInspectorSheet() }
         findViewById<Button>(R.id.edToolAi).setOnClickListener { openAiPanel() }
@@ -599,19 +626,6 @@ class EditorActivity : AppCompatActivity() {
 
     private lateinit var importPicker: androidx.activity.result.ActivityResultLauncher<Array<String>>
     private lateinit var audioPicker: androidx.activity.result.ActivityResultLauncher<Array<String>>
-
-    /** Leaving for the standalone clipper is a confirmed, saved hand-off. */
-    private fun confirmOpenClippers() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.ed_clipper_confirm_title)
-            .setMessage(R.string.ed_clipper_confirm_msg)
-            .setPositiveButton(R.string.ed_open) { _, _ ->
-                autosave()
-                startActivity(Intent(this, MainActivity::class.java))
-            }
-            .setNegativeButton(R.string.ed_cancel, null)
-            .show()
-    }
 
     private fun setupToolbar() {
         findViewById<Button>(R.id.edBtnImport).setOnClickListener {
