@@ -179,6 +179,7 @@ class EditorActivity : AppCompatActivity() {
     private var exportJob: Job? = null
     private var playheadJob: Job? = null
     private var autosaveDirty = false
+    private var autosaveGeneration = 0
 
     // ------------------------------------------------------------ lifecycle
 
@@ -899,8 +900,20 @@ class EditorActivity : AppCompatActivity() {
     private fun autosave() {
         autosaveDirty = true
         renderNav()
+        val generation = ++autosaveGeneration
+        val snapshot = project
         lifecycleScope.launch(Dispatchers.IO) {
-            runCatching { ProjectStore.autosave(this@EditorActivity, project) }
+            val saved = runCatching {
+                ProjectStore.autosave(this@EditorActivity, snapshot)
+            }.isSuccess
+            if (saved) {
+                withContext(Dispatchers.Main) {
+                    if (generation == autosaveGeneration) {
+                        autosaveDirty = false
+                        renderNav()
+                    }
+                }
+            }
         }
     }
 
