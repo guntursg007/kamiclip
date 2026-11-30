@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Medium and expanded widths: rails become persistent columns. -->
+    <dimen name="ed_rail_width">248dp</dimen>
+    <dimen name="ed_inspector_width">272dp</dimen>
+    <dimen name="ed_track_header_width">120dp</dimen>
+</resources>

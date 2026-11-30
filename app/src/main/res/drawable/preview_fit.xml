@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Schematic of the fit layout: whole frame visible, dark bars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="128dp"
+    android:viewportWidth="96"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="@color/ink_deep"
+        android:pathData="M0,0h96v128H0z" />
+    <path
+        android:fillColor="@color/ed_panel2"
+        android:strokeColor="@color/ed_border"
+        android:strokeWidth="1"
+        android:pathData="M6,28h84v72H6z" />
+    <path
+        android:fillColor="@color/ed_text_secondary"
+        android:pathData="M42,54v20l17,-10z" />
+</vector>

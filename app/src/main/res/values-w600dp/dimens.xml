@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Width breakpoint (not orientation): room for side panels. -->
+    <dimen name="ed_rail_width">248dp</dimen>
+    <dimen name="ed_inspector_width">272dp</dimen>
+</resources>

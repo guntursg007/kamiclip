@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================================
+         KamiClip palette: one ink-tinted neutral ramp, one cobalt
+         accent, three text roles. Chrome stays neutral; color lives
+         only in the accent (selection, primary action) and the
+         preview monitor.
+         ============================================================ -->
+
+    <!-- Ink neutral ramp (dark) -->
+    <color name="ink_deep">#07080D</color>
+    <color name="ink_bg">#0B0D14</color>
+    <color name="ink_surface">#11141C</color>
+    <color name="ink_raised">#1A1E28</color>
+    <color name="ink_raised2">#222836</color>
+    <color name="ink_hairline">#1F2431</color>
+
+    <!-- Legacy surface aliases (activity_main + editor use these names) -->
+    <color name="bg">@color/ink_bg</color>
+    <color name="surface">@color/ink_surface</color>
+    <color name="surface_alt">@color/ink_raised</color>
+    <color name="card">@color/ink_surface</color>
+    <color name="card_border">@color/ink_hairline</color>
+    <color name="divider">@color/ink_hairline</color>
+
+    <!-- Text roles: primary, secondary, muted -->
+    <color name="text">#EEF0F5</color>
+    <color name="muted">#A3A9B8</color>
+    <color name="muted_dim">#7A8296</color>
+
+    <!-- One accent: cobalt. Used for selection + primary action only. -->
+    <color name="accent">#3D7BFF</color>
+    <color name="accent_pressed">#2C62D9</color>
+    <color name="accent_ink">#0B1220</color>
+
+    <!-- Legacy accent aliases -->
+    <color name="accent_dark">@color/accent_pressed</color>
+    <color name="accent_soft">@color/accent</color>
+    <color name="accent_dim">@color/ink_raised</color>
+    <color name="purple">@color/accent</color>
+    <color name="purple_solid">@color/accent</color>
+    <color name="accent2">@color/accent_pressed</color>
+
+    <!-- Fields -->
+    <color name="field_bg">@color/ink_raised</color>
+    <color name="field_border">@color/ink_hairline</color>
+
+    <!-- Semantic (meaning only, toned to sit in the ramp) -->
+    <color name="success">#4CC38A</color>
+    <color name="warn">#E2A64B</color>
+    <color name="danger">#E5484D</color>
+    <color name="gold">#E2A64B</color>
+    <color name="green">#4CC38A</color>
+    <color name="red">#E5484D</color>
+    <color name="log_green">#8FBFA4</color>
+    <color name="clip_bg">@color/ink_raised</color>
+
+    <!-- Progress / bars -->
+    <color name="bar_bg">@color/ink_hairline</color>
+    <color name="bar_fill">@color/accent</color>
+    <color name="bar_fill2">@color/accent</color>
+
+    <!-- ============================================================ Editor -->
+    <color name="ed_app_background">@color/ink_bg</color>
+    <color name="ed_panel">@color/ink_surface</color>
+    <color name="ed_panel2">@color/ink_raised</color>
+    <color name="ed_hover">@color/ink_raised2</color>
+    <color name="ed_border">@color/ink_hairline</color>
+    <color name="ed_text_primary">@color/text</color>
+    <color name="ed_text_secondary">@color/muted</color>
+    <color name="ed_text_muted">@color/muted_dim</color>
+    <color name="ed_accent">@color/accent</color>
+    <color name="ed_accent_hover">@color/accent</color>
+    <color name="ed_accent_dim">@color/ink_raised</color>
+    <color name="ed_success">@color/success</color>
+    <color name="ed_danger">@color/danger</color>
+
+    <!-- Timeline clips: one neutral material. Kind is told by a thin
+         strip of text, not by hue. -->
+    <color name="ed_clip_video">#1B2231</color>
+    <color name="ed_clip_video_stroke">#2A3346</color>
+    <color name="ed_clip_audio">#16211D</color>
+    <color name="ed_clip_audio_stroke">#243229</color>
+    <color name="ed_clip_text">#221E16</color>
+    <color name="ed_clip_text_stroke">#332D22</color>
+    <color name="ed_clip_ink">#DDE2EC</color>
+    <color name="ed_clip_meta">#8A93A6</color>
+
+    <color name="ed_playhead">@color/accent</color>
+    <color name="ed_ruler_text">@color/muted_dim</color>
+    <color name="ed_grid_line">@color/ink_hairline</color>
+    <color name="ed_scrim">#B3000000</color>
+    <color name="ed_sheet">@color/ink_surface</color>
+</resources>

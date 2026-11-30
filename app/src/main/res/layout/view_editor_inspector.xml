@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inspector sections. Bound into the rail inspector (wide) and the
+     sheet (compact); ids are rebound when the sheet opens. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/edInspectorProject"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_canvas_ratio" />
+
+        <Spinner
+            android:id="@+id/edRatioSpinner"
+            style="@style/EdFieldSpinner" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_project_fps" />
+
+        <Spinner
+            android:id="@+id/edFpsSpinner"
+            style="@style/EdFieldSpinner" />
+
+        <TextView
+            android:id="@+id/edProjectSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/ed_text_muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/edInspectorVideo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_position_x" />
+
+        <EditText
+            android:id="@+id/edPosX"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_position_y" />
+
+        <EditText
+            android:id="@+id/edPosY"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_scale" />
+
+        <EditText
+            android:id="@+id/edScale"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_rotation" />
+
+        <EditText
+            android:id="@+id/edRotation"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_opacity" />
+
+        <EditText
+            android:id="@+id/edOpacity"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_blend" />
+
+        <Spinner
+            android:id="@+id/edBlendSpinner"
+            style="@style/EdFieldSpinner" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_speed_clip" />
+
+        <EditText
+            android:id="@+id/edClipSpeed"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_volume" />
+
+        <SeekBar
+            android:id="@+id/edVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_fade_in" />
+
+        <EditText
+            android:id="@+id/edFadeIn"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_fade_out" />
+
+        <EditText
+            android:id="@+id/edFadeOut"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <Button
+            android:id="@+id/edBtnApplyProps"
+            style="@style/EdAccentButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="16dp"
+            android:text="@string/ed_apply" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/edInspectorAudio"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_volume" />
+
+        <SeekBar
+            android:id="@+id/edAudioVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_fade_in" />
+
+        <EditText
+            android:id="@+id/edAudioFadeIn"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_fade_out" />
+
+        <EditText
+            android:id="@+id/edAudioFadeOut"
+            style="@style/EdFieldInput"
+            android:inputType="numberDecimal" />
+
+        <CheckBox
+            android:id="@+id/edAudioMute"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:buttonTint="@color/accent"
+            android:text="@string/ed_mute"
+            android:textColor="@color/ed_text_secondary" />
+
+        <Button
+            android:id="@+id/edBtnApplyAudio"
+            style="@style/EdAccentButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="16dp"
+            android:text="@string/ed_apply" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/edInspectorText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_text_content" />
+
+        <EditText
+            android:id="@+id/edTextProps"
+            style="@style/EdFieldMultiline"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_font_size" />
+
+        <EditText
+            android:id="@+id/edFontSize"
+            style="@style/EdFieldInput"
+            android:inputType="number" />
+
+        <TextView
+            style="@style/EdFieldLabel"
+            android:text="@string/ed_text_color" />
+
+        <EditText
+            android:id="@+id/edTextColor"
+            style="@style/EdFieldInput"
+            android:inputType="text"
+            android:singleLine="true" />
+
+        <CheckBox
+            android:id="@+id/edTextShadow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:buttonTint="@color/accent"
+            android:text="@string/ed_shadow"
+            android:textColor="@color/ed_text_secondary" />
+
+        <Button
+            android:id="@+id/edBtnApplyText"
+            style="@style/EdAccentButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="16dp"
+            android:text="@string/ed_apply" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 256">
+  <g fill="#111111" transform="translate(20,70) scale(0.45)">
+    <path d="M56,64 H160 L224,128 H56 Q32,128 32,104 V88 Q32,64 56,64 Z"/>
+    <path d="M32,136 L96,200 H200 Q224,200 224,176 V160 Q224,136 200,136 Z"/>
+  </g>
+  <text x="171" y="150" font-family="sans-serif" font-weight="500" font-size="84" letter-spacing="-2" fill="#111111">KamiClip</text>
+</svg>

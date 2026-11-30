@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Results live in Download/kamiclip. -->
+    <external-path
+        name="download_kamiclip"
+        path="Download/kamiclip/" />
+    <!-- Fallback when direct writes are unavailable. -->
+    <external-files-path
+        name="stage"
+        path="stage/" />
+    <external-files-path
+        name="kerja"
+        path="kerja/" />
+</paths>
