@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Generate changelog from commits since the previous tag
+        run: |
+          set -euo pipefail
+          prev="$(git tag --sort=-creatordate | grep -v "^${GITHUB_REF_NAME}$" | head -n1 || true)"
+          if [ -n "$prev" ]; then
+            range="${prev}..${GITHUB_REF_NAME}"
+          else
+            range="${GITHUB_REF_NAME}"
+          fi
+          {
+            echo "## Changes since ${prev:-the first release}"
+            echo
+            git log "$range" --no-merges --pretty=format:"- %s (%h)"
+            echo
+            echo
+            echo "_Debug-signed CI build. Release signing will be added through GitHub Secrets._"
+          } > CHANGELOG.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: KamiClip ${{ github.ref_name }}
+          body_path: CHANGELOG.md
+          files: app/build/outputs/apk/debug/*.apk
+          fail_on_unmatched_files: true
