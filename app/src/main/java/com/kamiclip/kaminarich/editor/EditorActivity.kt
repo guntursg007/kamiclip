@@ -576,7 +576,7 @@ class EditorActivity : AppCompatActivity() {
     private fun setupNav() {
         btnUndo.setOnClickListener { undo() }
         btnRedo.setOnClickListener { redo() }
-        btnClippers.setOnClickListener { startActivity(Intent(this, MainActivity::class.java)) }
+        btnClippers.setOnClickListener { confirmOpenClippers() }
         btnExport.setOnClickListener { showExportDialog() }
         btnProperties.setOnClickListener { showInspectorSheet() }
         findViewById<Button>(R.id.edToolAi).setOnClickListener { openAiPanel() }
@@ -598,6 +598,19 @@ class EditorActivity : AppCompatActivity() {
 
     private lateinit var importPicker: androidx.activity.result.ActivityResultLauncher<Array<String>>
     private lateinit var audioPicker: androidx.activity.result.ActivityResultLauncher<Array<String>>
+
+    /** Leaving for the standalone clipper is a confirmed, saved hand-off. */
+    private fun confirmOpenClippers() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.ed_clipper_confirm_title)
+            .setMessage(R.string.ed_clipper_confirm_msg)
+            .setPositiveButton(R.string.ed_open) { _, _ ->
+                autosave()
+                startActivity(Intent(this, MainActivity::class.java))
+            }
+            .setNegativeButton(R.string.ed_cancel, null)
+            .show()
+    }
 
     private fun setupToolbar() {
         findViewById<Button>(R.id.edBtnImport).setOnClickListener {

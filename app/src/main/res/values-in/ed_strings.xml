@@ -5,6 +5,8 @@
     <string name="ed_unsaved">Ada perubahan belum disimpan</string>
     <string name="ed_undo">Undo</string>
     <string name="ed_redo">Redo</string>
+    <string name="ed_clipper_confirm_title">Buka Clipper?</string>
+    <string name="ed_clipper_confirm_msg">Proyek tersimpan otomatis.</string>
     <string name="ed_clippers">Clippers</string>
     <string name="ed_export">Ekspor</string>
     <string name="ed_tab_media">Media</string>
