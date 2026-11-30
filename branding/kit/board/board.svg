@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+<rect width="1600" height="1200" fill="#F4F5F7"/>
+<svg x="80" y="44" width="150" height="47" viewBox="0 0 383.40 120" preserveAspectRatio="xMidYMid meet">
+  <g fill="#0B0D14" transform="translate(0,95) scale(0.0488281250,-0.0488281250)">
+    <path d="M154 0H375V507L1216 1456H964L375 779V1456H154ZM1001 0H1269L610 898L468 738Z" transform="translate(0.0,0)"/><path d="M78 299Q78 143 178.0 62.5Q278 -18 427 -18Q555 -18 637.5 30.5Q720 79 755 141Q758 102 768.5 63.5Q779 25 793 0H1002V16Q983 58 973.0 115.5Q963 173 963 237V701Q963 879 857.0 964.5Q751 1050 559 1050Q366 1050 251.5 961.0Q137 872 137 745V731H348V743Q348 806 396.0 849.0Q444 892 551 892Q659 892 703.5 840.5Q748 789 748 703V631H522Q327 631 202.5 544.0Q78 457 78 299ZM293 313Q293 396 358.0 443.0Q423 490 554 490H748V360Q748 277 668.5 208.0Q589 139 487 139Q388 139 340.5 185.0Q293 231 293 313Z" transform="translate(1183.0,0)"/><path d="M134 0H349V709Q383 781 441.0 825.0Q499 869 577 869Q667 869 715.5 819.5Q764 770 764 654V0H979V709Q1014 781 1072.0 825.0Q1130 869 1209 869Q1298 869 1346.5 819.5Q1395 770 1395 655V0H1610V654Q1610 863 1519.5 952.5Q1429 1042 1275 1042Q1171 1042 1087.5 999.0Q1004 956 945 866H941Q905 956 828.5 999.0Q752 1042 647 1042Q553 1042 475.0 1001.5Q397 961 345 890H340L334 1022H134Z" transform="translate(2258.0,0)"/><path d="M141 0H356V1022H141ZM118 1338Q118 1286 151.5 1250.5Q185 1215 248 1215Q311 1215 345.0 1250.5Q379 1286 379 1338Q379 1391 345.0 1426.0Q311 1461 248 1461Q185 1461 151.5 1425.5Q118 1390 118 1338Z" transform="translate(3972.0,0)"/><path d="M102 684Q102 338 269.0 155.5Q436 -27 702 -27Q961 -27 1099.5 111.5Q1238 250 1251 458L1252 484H1030V461Q1021 321 941.0 236.0Q861 151 705 151Q535 151 432.0 284.5Q329 418 329 667V789Q329 1054 432.0 1179.5Q535 1305 702 1305Q867 1305 948.5 1221.5Q1030 1138 1030 997V971H1252V994Q1252 1207 1106.0 1345.5Q960 1484 703 1484Q441 1484 271.5 1302.5Q102 1121 102 772Z" transform="translate(4452.0,0)"/><path d="M139 0H354V1517H139Z" transform="translate(5753.0,0)"/><path d="M141 0H356V1022H141ZM118 1338Q118 1286 151.5 1250.5Q185 1215 248 1215Q311 1215 345.0 1250.5Q379 1286 379 1338Q379 1391 345.0 1426.0Q311 1461 248 1461Q185 1461 151.5 1425.5Q118 1390 118 1338Z" transform="translate(6225.0,0)"/><path d="M134 -421H348V117Q393 54 469.5 17.0Q546 -20 651 -20Q845 -20 961.0 123.5Q1077 267 1077 496V528Q1077 758 960.5 900.5Q844 1043 649 1043Q544 1043 462.5 999.0Q381 955 344 892H339L333 1022H134ZM348 314V709Q377 774 440.5 823.5Q504 873 596 873Q731 873 794.5 778.0Q858 683 858 533V491Q858 341 794.5 245.0Q731 149 596 149Q505 149 440.5 199.0Q376 249 348 314Z" transform="translate(6701.0,0)"/>
+  </g>
+</svg>
+<text x="80" y="132" font-family="Roboto" font-size="28" font-weight="500" fill="#0B0D14" text-anchor="start">Brand kit</text>
+<text x="80" y="160" font-family="Roboto" font-size="15" font-weight="400" fill="#7A8296" text-anchor="start">Direction B · Clip Frame · v1.0</text>
+<svg x="1456" y="40" width="64" height="64" viewBox="0 0 256 256" preserveAspectRatio="xMidYMid meet"><title>KamiClip</title><rect width="256" height="256" rx="57.6" fill="#0B0D14"/><g transform="translate(7.04 7.04) scale(0.945)" fill="#ffffff">
+  <g fill="#ffffff">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/>
+  </g>
+</g></svg>
+<rect x="80" y="200" width="620" height="360" rx="18" fill="#FFFFFF"/>
+<svg x="290" y="270" width="200" height="200" viewBox="44 44 168 168" preserveAspectRatio="xMidYMid meet">
+  <g fill="#0B0D14">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/>
+  </g>
+</svg>
+<text x="112" y="516" font-family="Roboto" font-size="16" font-weight="500" fill="#0B0D14" text-anchor="start">Primary mark</text>
+<text x="112" y="538" font-family="Roboto" font-size="13" font-weight="400" fill="#7A8296" text-anchor="start">Ink on light · SVG + PNG</text>
+<rect x="720" y="200" width="620" height="360" rx="18" fill="#0B0D14"/>
+<svg x="930" y="270" width="200" height="200" viewBox="44 44 168 168" preserveAspectRatio="xMidYMid meet">
+  <g fill="#FFFFFF">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/>
+  </g>
+</svg>
+<text x="752" y="516" font-family="Roboto" font-size="16" font-weight="500" fill="#FFFFFF" text-anchor="start">Reversed</text>
+<text x="752" y="538" font-family="Roboto" font-size="13" font-weight="400" fill="#7A8296" text-anchor="start">White on ink · for dark surfaces</text>
+<rect x="1360" y="200" width="160" height="360" rx="26" fill="#0B0D14"/>
+<rect x="1368" y="208" width="144" height="344" rx="20" fill="#11141C"/>
+<rect x="1420" y="216" width="40" height="5" rx="2.5" fill="#2A3040"/>
+<svg x="1404" y="270" width="72" height="72" viewBox="0 0 256 256" preserveAspectRatio="xMidYMid meet"><title>KamiClip</title><rect width="256" height="256" rx="57.6" fill="#0B0D14"/><g transform="translate(7.04 7.04) scale(0.945)" fill="#ffffff">
+  <g fill="#ffffff">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/>
+  </g>
+</g></svg>
+<text x="1440" y="362" font-family="Roboto" font-size="11" font-weight="500" fill="#EEF0F5" text-anchor="middle">KamiClip</text>
+<rect x="1384" y="396" width="24" height="24" rx="7" fill="#222836"/>
+<rect x="1416" y="396" width="24" height="24" rx="7" fill="#2A3040"/>
+<rect x="1448" y="396" width="24" height="24" rx="7" fill="#222836"/>
+<rect x="1480" y="396" width="24" height="24" rx="7" fill="#2A3040"/>
+<rect x="1384" y="438" width="24" height="24" rx="7" fill="#2A3040"/>
+<rect x="1416" y="438" width="24" height="24" rx="7" fill="#222836"/>
+<rect x="1448" y="438" width="24" height="24" rx="7" fill="#2A3040"/>
+<rect x="1480" y="438" width="24" height="24" rx="7" fill="#222836"/>
+<rect x="80" y="600" width="940" height="260" rx="18" fill="#FFFFFF"/>
+<svg x="170" y="640" width="760" height="194" viewBox="0 0 438 112" preserveAspectRatio="xMidYMid meet">
+  <svg x="0" y="0" width="112" height="112" viewBox="44 44 168 168">
+    <g fill="#0B0D14"><path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/><path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/></g>
+  </svg>
+  <svg x="136" y="9.15" width="302.2" height="94.5" viewBox="0 0 383.4 120">
+    <g fill="#0B0D14" transform="translate(0,95) scale(0.0488281250,-0.0488281250)">
+    <path d="M154 0H375V507L1216 1456H964L375 779V1456H154ZM1001 0H1269L610 898L468 738Z" transform="translate(0.0,0)"/><path d="M78 299Q78 143 178.0 62.5Q278 -18 427 -18Q555 -18 637.5 30.5Q720 79 755 141Q758 102 768.5 63.5Q779 25 793 0H1002V16Q983 58 973.0 115.5Q963 173 963 237V701Q963 879 857.0 964.5Q751 1050 559 1050Q366 1050 251.5 961.0Q137 872 137 745V731H348V743Q348 806 396.0 849.0Q444 892 551 892Q659 892 703.5 840.5Q748 789 748 703V631H522Q327 631 202.5 544.0Q78 457 78 299ZM293 313Q293 396 358.0 443.0Q423 490 554 490H748V360Q748 277 668.5 208.0Q589 139 487 139Q388 139 340.5 185.0Q293 231 293 313Z" transform="translate(1183.0,0)"/><path d="M134 0H349V709Q383 781 441.0 825.0Q499 869 577 869Q667 869 715.5 819.5Q764 770 764 654V0H979V709Q1014 781 1072.0 825.0Q1130 869 1209 869Q1298 869 1346.5 819.5Q1395 770 1395 655V0H1610V654Q1610 863 1519.5 952.5Q1429 1042 1275 1042Q1171 1042 1087.5 999.0Q1004 956 945 866H941Q905 956 828.5 999.0Q752 1042 647 1042Q553 1042 475.0 1001.5Q397 961 345 890H340L334 1022H134Z" transform="translate(2258.0,0)"/><path d="M141 0H356V1022H141ZM118 1338Q118 1286 151.5 1250.5Q185 1215 248 1215Q311 1215 345.0 1250.5Q379 1286 379 1338Q379 1391 345.0 1426.0Q311 1461 248 1461Q185 1461 151.5 1425.5Q118 1390 118 1338Z" transform="translate(3972.0,0)"/><path d="M102 684Q102 338 269.0 155.5Q436 -27 702 -27Q961 -27 1099.5 111.5Q1238 250 1251 458L1252 484H1030V461Q1021 321 941.0 236.0Q861 151 705 151Q535 151 432.0 284.5Q329 418 329 667V789Q329 1054 432.0 1179.5Q535 1305 702 1305Q867 1305 948.5 1221.5Q1030 1138 1030 997V971H1252V994Q1252 1207 1106.0 1345.5Q960 1484 703 1484Q441 1484 271.5 1302.5Q102 1121 102 772Z" transform="translate(4452.0,0)"/><path d="M139 0H354V1517H139Z" transform="translate(5753.0,0)"/><path d="M141 0H356V1022H141ZM118 1338Q118 1286 151.5 1250.5Q185 1215 248 1215Q311 1215 345.0 1250.5Q379 1286 379 1338Q379 1391 345.0 1426.0Q311 1461 248 1461Q185 1461 151.5 1425.5Q118 1390 118 1338Z" transform="translate(6225.0,0)"/><path d="M134 -421H348V117Q393 54 469.5 17.0Q546 -20 651 -20Q845 -20 961.0 123.5Q1077 267 1077 496V528Q1077 758 960.5 900.5Q844 1043 649 1043Q544 1043 462.5 999.0Q381 955 344 892H339L333 1022H134ZM348 314V709Q377 774 440.5 823.5Q504 873 596 873Q731 873 794.5 778.0Q858 683 858 533V491Q858 341 794.5 245.0Q731 149 596 149Q505 149 440.5 199.0Q376 249 348 314Z" transform="translate(6701.0,0)"/>
+  </g>
+  </svg>
+</svg>
+<text x="112" y="622" font-family="Roboto" font-size="15" font-weight="500" fill="#0B0D14" text-anchor="start">Horizontal lockup</text>
+<rect x="1040" y="600" width="480" height="260" rx="18" fill="#FFFFFF"/>
+<svg x="1170" y="620" width="220" height="183" viewBox="0 0 237.2 197" preserveAspectRatio="xMidYMid meet">
+  <svg x="70.6" y="0" width="96" height="96" viewBox="44 44 168 168">
+    <g fill="#0B0D14"><path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/><path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/></g>
+  </svg>
+  <svg x="0" y="116" width="237.2" height="74.3" viewBox="0 0 383.4 120">
+    <g fill="#0B0D14" transform="translate(0,95) scale(0.0488281250,-0.0488281250)">
+    <path d="M154 0H375V507L1216 1456H964L375 779V1456H154ZM1001 0H1269L610 898L468 738Z" transform="translate(0.0,0)"/><path d="M78 299Q78 143 178.0 62.5Q278 -18 427 -18Q555 -18 637.5 30.5Q720 79 755 141Q758 102 768.5 63.5Q779 25 793 0H1002V16Q983 58 973.0 115.5Q963 173 963 237V701Q963 879 857.0 964.5Q751 1050 559 1050Q366 1050 251.5 961.0Q137 872 137 745V731H348V743Q348 806 396.0 849.0Q444 892 551 892Q659 892 703.5 840.5Q748 789 748 703V631H522Q327 631 202.5 544.0Q78 457 78 299ZM293 313Q293 396 358.0 443.0Q423 490 554 490H748V360Q748 277 668.5 208.0Q589 139 487 139Q388 139 340.5 185.0Q293 231 293 313Z" transform="translate(1183.0,0)"/><path d="M134 0H349V709Q383 781 441.0 825.0Q499 869 577 869Q667 869 715.5 819.5Q764 770 764 654V0H979V709Q1014 781 1072.0 825.0Q1130 869 1209 869Q1298 869 1346.5 819.5Q1395 770 1395 655V0H1610V654Q1610 863 1519.5 952.5Q1429 1042 1275 1042Q1171 1042 1087.5 999.0Q1004 956 945 866H941Q905 956 828.5 999.0Q752 1042 647 1042Q553 1042 475.0 1001.5Q397 961 345 890H340L334 1022H134Z" transform="translate(2258.0,0)"/><path d="M141 0H356V1022H141ZM118 1338Q118 1286 151.5 1250.5Q185 1215 248 1215Q311 1215 345.0 1250.5Q379 1286 379 1338Q379 1391 345.0 1426.0Q311 1461 248 1461Q185 1461 151.5 1425.5Q118 1390 118 1338Z" transform="translate(3972.0,0)"/><path d="M102 684Q102 338 269.0 155.5Q436 -27 702 -27Q961 -27 1099.5 111.5Q1238 250 1251 458L1252 484H1030V461Q1021 321 941.0 236.0Q861 151 705 151Q535 151 432.0 284.5Q329 418 329 667V789Q329 1054 432.0 1179.5Q535 1305 702 1305Q867 1305 948.5 1221.5Q1030 1138 1030 997V971H1252V994Q1252 1207 1106.0 1345.5Q960 1484 703 1484Q441 1484 271.5 1302.5Q102 1121 102 772Z" transform="translate(4452.0,0)"/><path d="M139 0H354V1517H139Z" transform="translate(5753.0,0)"/><path d="M141 0H356V1022H141ZM118 1338Q118 1286 151.5 1250.5Q185 1215 248 1215Q311 1215 345.0 1250.5Q379 1286 379 1338Q379 1391 345.0 1426.0Q311 1461 248 1461Q185 1461 151.5 1425.5Q118 1390 118 1338Z" transform="translate(6225.0,0)"/><path d="M134 -421H348V117Q393 54 469.5 17.0Q546 -20 651 -20Q845 -20 961.0 123.5Q1077 267 1077 496V528Q1077 758 960.5 900.5Q844 1043 649 1043Q544 1043 462.5 999.0Q381 955 344 892H339L333 1022H134ZM348 314V709Q377 774 440.5 823.5Q504 873 596 873Q731 873 794.5 778.0Q858 683 858 533V491Q858 341 794.5 245.0Q731 149 596 149Q505 149 440.5 199.0Q376 249 348 314Z" transform="translate(6701.0,0)"/>
+  </g>
+  </svg>
+</svg>
+<text x="1072" y="622" font-family="Roboto" font-size="15" font-weight="500" fill="#0B0D14" text-anchor="start">Stacked lockup</text>
+<rect x="80" y="900" width="760" height="220" rx="18" fill="#FFFFFF"/>
+<text x="112" y="932" font-family="Roboto" font-size="15" font-weight="500" fill="#0B0D14" text-anchor="start">Palette</text>
+<rect x="112" y="950" width="100" height="100" rx="12" fill="#0B0D14" stroke="#DDE1E8" stroke-width="1"/>
+<text x="112" y="1074" font-family="Roboto" font-size="12" font-weight="500" fill="#0B0D14" text-anchor="start">Ink</text>
+<text x="112" y="1090" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="start">#0B0D14</text>
+<rect x="230" y="950" width="100" height="100" rx="12" fill="#11141C" stroke="#DDE1E8" stroke-width="1"/>
+<text x="230" y="1074" font-family="Roboto" font-size="12" font-weight="500" fill="#0B0D14" text-anchor="start">Surface</text>
+<text x="230" y="1090" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="start">#11141C</text>
+<rect x="348" y="950" width="100" height="100" rx="12" fill="#1F2431" stroke="#DDE1E8" stroke-width="1"/>
+<text x="348" y="1074" font-family="Roboto" font-size="12" font-weight="500" fill="#0B0D14" text-anchor="start">Hairline</text>
+<text x="348" y="1090" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="start">#1F2431</text>
+<rect x="466" y="950" width="100" height="100" rx="12" fill="#EEF0F5" stroke="#DDE1E8" stroke-width="1"/>
+<text x="466" y="1074" font-family="Roboto" font-size="12" font-weight="500" fill="#0B0D14" text-anchor="start">Text</text>
+<text x="466" y="1090" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="start">#EEF0F5</text>
+<rect x="584" y="950" width="100" height="100" rx="12" fill="#7A8296" stroke="#DDE1E8" stroke-width="1"/>
+<text x="584" y="1074" font-family="Roboto" font-size="12" font-weight="500" fill="#0B0D14" text-anchor="start">Muted</text>
+<text x="584" y="1090" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="start">#7A8296</text>
+<rect x="702" y="950" width="100" height="100" rx="12" fill="#3D7BFF" stroke="#DDE1E8" stroke-width="1"/>
+<text x="702" y="1074" font-family="Roboto" font-size="12" font-weight="500" fill="#0B0D14" text-anchor="start">Cobalt</text>
+<text x="702" y="1090" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="start">#3D7BFF</text>
+<rect x="860" y="900" width="420" height="220" rx="18" fill="#FFFFFF"/>
+<text x="892" y="932" font-family="Roboto" font-size="15" font-weight="500" fill="#0B0D14" text-anchor="start">Sizes</text>
+<svg x="900" y="970" width="96" height="96" viewBox="44 44 168 168" preserveAspectRatio="xMidYMid meet">
+  <g fill="#0B0D14">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/>
+  </g>
+</svg>
+<text x="948.0" y="1100" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="middle">96</text>
+<svg x="1032" y="970" width="48" height="48" viewBox="44 44 168 168" preserveAspectRatio="xMidYMid meet">
+  <g fill="#0B0D14">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/>
+  </g>
+</svg>
+<text x="1056.0" y="1100" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="middle">48</text>
+<svg x="1116" y="970" width="24" height="24" viewBox="44 44 168 168" preserveAspectRatio="xMidYMid meet">
+  <g fill="#0B0D14">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M188,76 H146 V98 H174 Q184,98 184,108 V148 Q184,158 174,158 H146 V180 H188 Q212,180 212,156 V100 Q212,76 188,76 Z"/>
+  </g>
+</svg>
+<text x="1128.0" y="1100" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="middle">24</text>
+<svg x="1176" y="970" width="16" height="16" viewBox="44 44 168 168" preserveAspectRatio="xMidYMid meet">
+  <g fill="#0B0D14">
+    <path d="M68,44 H132 V76 H88 Q76,76 76,88 V168 Q76,180 88,180 H132 V212 H68 Q44,212 44,188 V68 Q44,44 68,44 Z"/>
+    <path d="M146,76 H212 V180 H146 V148 H180 V108 H146 Z"/>
+  </g>
+</svg>
+<text x="1184.0" y="1100" font-family="Roboto" font-size="11" font-weight="400" fill="#7A8296" text-anchor="middle">16 cut</text>
+<rect x="1300" y="900" width="220" height="220" rx="18" fill="#FFFFFF"/>
+<text x="1324" y="932" font-family="Roboto" font-size="15" font-weight="500" fill="#0B0D14" text-anchor="start">Rules</text>
+<text x="1324" y="962" font-family="Roboto" font-size="12" font-weight="400" fill="#7A8296" text-anchor="start">· Clear space 0.25×</text>
+<text x="1324" y="986" font-family="Roboto" font-size="12" font-weight="400" fill="#7A8296" text-anchor="start">· One accent: cobalt</text>
+<text x="1324" y="1010" font-family="Roboto" font-size="12" font-weight="400" fill="#7A8296" text-anchor="start">· Never stretch</text>
+<text x="1324" y="1034" font-family="Roboto" font-size="12" font-weight="400" fill="#7A8296" text-anchor="start">· Never recolour</text>
+<text x="1324" y="1058" font-family="Roboto" font-size="12" font-weight="400" fill="#7A8296" text-anchor="start">· Use cut at 16 px</text>
+<text x="80" y="1160" font-family="Roboto" font-size="12" font-weight="400" fill="#7A8296" text-anchor="start">KamiClip brand kit · Clip Frame · generated from SVG masters</text>
+<text x="1520" y="1160" font-family="Roboto" font-size="12" font-weight="400" fill="#7A8296" text-anchor="end">github.com/guntursg007/kamiclip</text>
+</svg>
