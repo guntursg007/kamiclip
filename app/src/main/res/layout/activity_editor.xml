@@ -67,14 +67,6 @@
             android:src="@drawable/ic_redo"
             android:tint="@color/ed_text_secondary" />
 
-        <ImageButton
-            android:id="@+id/edBtnClippers"
-            style="@style/EdIconButton"
-            android:layout_marginStart="2dp"
-            android:contentDescription="@string/ed_clippers"
-            android:src="@drawable/ic_clipper"
-            android:tint="@color/ed_text_secondary" />
-
         <Button
             android:id="@+id/edBtnExport"
             style="@style/EdAccentButton"
