@@ -292,6 +292,13 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/ed_ai_autocut" />
 
+            <Button
+                android:id="@+id/edBtnAiSilence"
+                style="@style/EdBlockButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="8dp"
+                android:text="@string/ed_ai_silence" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
