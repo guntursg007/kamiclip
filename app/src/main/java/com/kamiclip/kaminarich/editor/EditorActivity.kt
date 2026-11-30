@@ -1298,7 +1298,7 @@ class EditorActivity : AppCompatActivity() {
                         val delta = pxToFrames(ev.x - startX)
                         if (delta != lastDelta) {
                             lastDelta = delta
-                            applyDrag(clip, dragMode, delta)
+                            applyDrag(clip, dragMode, delta, this)
                         }
                         true
                     }
@@ -1316,7 +1316,7 @@ class EditorActivity : AppCompatActivity() {
      * Live drag feedback: clips actually move/trim while the finger is down, so
      * the user sees the result before committing.
      */
-    private fun applyDrag(clip: Clip, mode: DragMode, deltaFrames: Long) {
+    private fun applyDrag(clip: Clip, mode: DragMode, deltaFrames: Long, view: View) {
         val tl = project.timeline
         val asset = project.asset(clip.assetId)
         val sourceLimit = asset?.let { Frames.roundFrame(it.durationSeconds, project.fps) } ?: 0L
@@ -1348,7 +1348,15 @@ class EditorActivity : AppCompatActivity() {
         }
         if (clips != null) {
             project = project.withTimeline(tl.copy(clips = clips))
-            renderTimeline()
+            val updated = project.timeline.clips.firstOrNull { it.id == clip.id } ?: return
+            val lp = view.layoutParams as android.widget.FrameLayout.LayoutParams
+            lp.marginStart = framesToPx(updated.startFrame)
+            lp.width = framesToPx(updated.durationFrames).coerceAtLeast(dp(12))
+            view.layoutParams = lp
+            (view as? LinearLayout)?.getChildAt(1)?.let { child ->
+                (child as? TextView)?.text =
+                    Frames.timecode(updated.durationFrames, project.fps)
+            }
         }
     }
 
@@ -1362,6 +1370,7 @@ class EditorActivity : AppCompatActivity() {
         }
         val before = history.current?.timeline ?: return
         commit(label, project.timeline)
+        renderTimeline()
         renderInspector()
     }
 
