@@ -1,0 +1,45 @@
+# Android / Gradle build output
+build/
+*/build/
+.gradle/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Local machine config (never commit)
+local.properties
+keystore.properties
+
+# Signing material and secrets
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+secrets.properties
+google-services.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Tooling and scratch directories
+.kamihub/
+.km_tmp/
+.probe/
+.skills-tmp/
+.storage/
+kamihub-build/
+skills/
+ed_part1.xml
+
+# OS noise
+.DS_Store
+Thumbs.db
