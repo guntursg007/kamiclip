@@ -22,9 +22,24 @@ class AspectFrameLayout @JvmOverloads constructor(
             }
         }
 
+    /** Upper bound relative to the screen height, e.g. 0.4 in portrait. */
+    var maxHeightFraction: Float = 1f
+        set(value) {
+            if (value > 0f && value != field) {
+                field = value
+                requestLayout()
+            }
+        }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val maxW = MeasureSpec.getSize(widthMeasureSpec)
-        val maxH = MeasureSpec.getSize(heightMeasureSpec)
+        val screenH = resources.displayMetrics.heightPixels
+        var maxW = MeasureSpec.getSize(widthMeasureSpec)
+        if (maxW <= 0) maxW = (screenH * aspectRatio).toInt()
+        var maxH = MeasureSpec.getSize(heightMeasureSpec)
+        if (maxH <= 0 || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+            maxH = screenH
+        }
+        maxH = minOf(maxH, (screenH * maxHeightFraction).toInt())
         var w = maxW
         var h = (w / aspectRatio).toInt()
         if (h > maxH) {

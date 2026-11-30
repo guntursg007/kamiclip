@@ -104,6 +104,7 @@ class EditorActivity : AppCompatActivity() {
     private lateinit var preview: VideoView
     private lateinit var previewOverlay: TextView
     private lateinit var previewStage: AspectFrameLayout
+    private lateinit var previewVideo: AspectFrameLayout
     private lateinit var topBar: View
     private lateinit var toolStrip: View
     private lateinit var timelineSection: View
@@ -185,6 +186,7 @@ class EditorActivity : AppCompatActivity() {
         setupPanels()
         project = Project(id = newProjectId(), name = getString(R.string.ed_untitled))
         previewStage.aspectRatio = project.width.toFloat() / project.height
+        previewVideo.aspectRatio = project.width.toFloat() / project.height
         history.reset(project.timeline, selection)
         setupTabs()
         setupNav()
@@ -237,6 +239,7 @@ class EditorActivity : AppCompatActivity() {
         preview = findViewById(R.id.edPreview)
         previewOverlay = findViewById(R.id.edPreviewOverlay)
         previewStage = findViewById(R.id.edPreviewStage)
+        previewVideo = findViewById(R.id.edPreviewVideo)
         topBar = findViewById(R.id.edTopBar)
         toolStrip = findViewById(R.id.edToolStrip)
         timelineSection = findViewById(R.id.edTimelineSection)
@@ -409,6 +412,7 @@ class EditorActivity : AppCompatActivity() {
         railGroup.visibility = if (wide && !focusMode) View.VISIBLE else View.GONE
         inspectorGroup.visibility = if (wide && !focusMode) View.VISIBLE else View.GONE
         btnMediaSheet.visibility = if (!wide && !focusMode) View.VISIBLE else View.GONE
+        previewStage.maxHeightFraction = if (wide || focusMode) 1f else 0.4f
         hideSheetInstant()
         attachPanel(railHostSlot)
     }
@@ -753,7 +757,7 @@ class EditorActivity : AppCompatActivity() {
     private fun previewClip(clip: Clip) {
         val asset = project.asset(clip.assetId) ?: return
         if (asset.width > 0 && asset.height > 0) {
-            previewStage.aspectRatio = asset.width.toFloat() / asset.height
+            previewVideo.aspectRatio = asset.width.toFloat() / asset.height
         }
         val f = File(asset.path)
         if (!f.exists()) {
@@ -1329,6 +1333,7 @@ class EditorActivity : AppCompatActivity() {
                         else -> 1080 to 1350
                     }
                     project = project.copy(width = w, height = h)
+                    previewStage.aspectRatio = w.toFloat() / h
                     autosave()
                 }
 
