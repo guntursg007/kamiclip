@@ -1722,8 +1722,143 @@ class EditorActivity : AppCompatActivity() {
     private fun setupAiPane() {
         val btnAnalyze = findViewById<Button>(R.id.edBtnAiAnalyze)
         val btnAutoCut = findViewById<Button>(R.id.edBtnAiAutoCut)
+        val btnSilence = findViewById<Button>(R.id.edBtnAiSilence)
         btnAnalyze.setOnClickListener { aiAnalyse(autoCut = false) }
         btnAutoCut.setOnClickListener { aiAnalyse(autoCut = true) }
+        btnSilence.setOnClickListener { buangJeda() }
+    }
+
+    private var silenceJob: Job? = null
+
+    /**
+     * Buang Jeda: measures the loaded video's silences with ffmpeg and offers
+     * them as cuts. Nothing is applied until the user confirms the dialog.
+     */
+    private fun buangJeda() {
+        val asset = project.assets.firstOrNull {
+            it.kind == AssetKind.VIDEO || it.kind == AssetKind.IMAGE
+        } ?: run {
+            toast(getString(R.string.ed_ai_need_media))
+            return
+        }
+        if (silenceJob?.isActive == true) return
+        aiState.text = getString(R.string.ed_silence_scanning)
+        silenceJob = lifecycleScope.launch {
+            val silences = SilenceScan.scan(File(asset.path))
+            if (silences.isEmpty()) {
+                aiState.text = getString(R.string.ed_silence_none)
+                return@launch
+            }
+            val total = silences.sumOf { it.duration }
+            aiState.text = getString(
+                R.string.ed_silence_found, silences.size, "%.1f".format(total)
+            )
+            AlertDialog.Builder(this@EditorActivity)
+                .setTitle(R.string.ed_ai_silence)
+                .setMessage(
+                    getString(
+                        R.string.ed_silence_confirm,
+                        silences.size, "%.1f".format(total)
+                    )
+                )
+                .setPositiveButton(R.string.ed_silence_apply) { _, _ ->
+                    applySilenceCuts(asset, silences)
+                }
+                .setNegativeButton(R.string.ed_cancel, null)
+                .show()
+        }
+    }
+
+    /**
+     * Applies confirmed silence cuts to every timeline clip of [asset]:
+     * splits at the keep-segment boundaries, then ripple-deletes the silent
+     * pieces so the timeline closes up. Clips at non-1x speed are skipped —
+     * their source mapping is not frame-linear.
+     */
+    private fun applySilenceCuts(asset: MediaAsset, silences: List<SilenceScan.Silence>) {
+        val fps = project.fps
+        var tl = project.timeline
+        var removedFrames = 0L
+        var changed = false
+        // Rightmost first: ripple deletes only shift clips to the right, so
+        // clips still waiting keep their snapshot positions.
+        val targets = tl.clips
+            .filter { it.assetId == asset.id }
+            .sortedByDescending { it.startFrame }
+        for (clip in targets) {
+            if (clip.speed.value != 1.0) continue
+            val srcStart = Frames.toSeconds(clip.sourceInFrame, fps)
+            val srcEnd = srcStart + Frames.toSeconds(clip.durationFrames, fps)
+            // Silences inside this clip's window, keeping 0.1 s of air on
+            // each side like AutoCutter, and never cutting under 0.3 s.
+            val cuts = silences.mapNotNull { s ->
+                val a = maxOf(s.start + 0.10, srcStart)
+                val b = minOf(s.end - 0.10, srcEnd)
+                if (b - a >= 0.30) a to b else null
+            }
+            if (cuts.isEmpty()) continue
+            val keeps = mutableListOf<Pair<Double, Double>>()
+            var cursor = srcStart
+            for ((a, b) in cuts) {
+                if (a > cursor) keeps.add(cursor to a)
+                cursor = maxOf(cursor, b)
+            }
+            if (cursor < srcEnd) keeps.add(cursor to srcEnd)
+            val keepSegs = keeps.filter { it.second - it.first >= 0.30 }
+            if (keepSegs.isEmpty()) continue
+
+            var work = tl
+            val boundaries = sortedSetOf<Long>()
+            for ((a, b) in keepSegs) {
+                boundaries.add(clip.startFrame + Frames.roundFrame(a - srcStart, fps))
+                boundaries.add(clip.startFrame + Frames.roundFrame(b - srcStart, fps))
+            }
+            for (f in boundaries) {
+                if (f <= clip.startFrame || f >= clip.endFrame) continue
+                // The piece of this clip's chain containing f: splits keep
+                // source offsets continuous, so the chain is recognisable.
+                val piece = work.clips.firstOrNull {
+                    it.trackId == clip.trackId && f > it.startFrame && f < it.endFrame &&
+                            it.sourceInFrame ==
+                            clip.sourceInFrame + (it.startFrame - clip.startFrame)
+                } ?: continue
+                val r = EditEngine.split(work, piece.id, f) { newClipId() }
+                if (r.createdId != null) work = work.copy(clips = r.clips)
+            }
+            val doomed = work.clips.filter { c ->
+                c.trackId == clip.trackId &&
+                        c.startFrame >= clip.startFrame && c.endFrame <= clip.endFrame &&
+                        c.sourceInFrame ==
+                        clip.sourceInFrame + (c.startFrame - clip.startFrame) &&
+                        run {
+                            val cs = srcStart +
+                                    Frames.toSeconds(c.startFrame - clip.startFrame, fps)
+                            val ce = srcStart +
+                                    Frames.toSeconds(c.endFrame - clip.startFrame, fps)
+                            cuts.any { (a, b) -> cs >= a - 0.05 && ce <= b + 0.05 }
+                        }
+            }.map { it.id }.toSet()
+            if (doomed.isNotEmpty()) {
+                removedFrames += doomed.sumOf { id ->
+                    work.clips.first { it.id == id }.durationFrames
+                }
+                work = work.copy(clips = EditEngine.rippleDelete(work, doomed))
+                changed = true
+            }
+            tl = work
+        }
+        if (!changed) {
+            aiState.text = getString(R.string.ed_silence_none)
+            return
+        }
+        commit("buang jeda", tl)
+        selection.clear()
+        renderAll()
+        val msg = getString(
+            R.string.ed_silence_done, "%.1f".format(Frames.toSeconds(removedFrames, fps))
+        )
+        aiState.text = msg
+        toast(msg)
     }
 
     private fun pickVideoAsset(): MediaAsset? {
