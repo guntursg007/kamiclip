@@ -22,6 +22,7 @@
         android:paddingHorizontal="12dp">
 
         <ImageView
+            android:id="@+id/edLogo"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:contentDescription="@string/app_name"
@@ -30,6 +31,7 @@
         <TextView
             android:id="@+id/edProjectName"
             style="@style/EdTitle"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"

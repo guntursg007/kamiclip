@@ -413,6 +413,10 @@ class EditorActivity : AppCompatActivity() {
         inspectorGroup.visibility = if (wide && !focusMode) View.VISIBLE else View.GONE
         btnMediaSheet.visibility = if (!wide && !focusMode) View.VISIBLE else View.GONE
         previewStage.maxHeightFraction = if (wide || focusMode) 1f else 0.4f
+        val compactBar = resources.configuration.screenWidthDp < 360
+        findViewById<View>(R.id.edLogo).visibility =
+            if (compactBar) View.GONE else View.VISIBLE
+        saveState.visibility = if (compactBar) View.GONE else View.VISIBLE
         hideSheetInstant()
         attachPanel(railHostSlot)
     }
@@ -1024,33 +1028,55 @@ class EditorActivity : AppCompatActivity() {
         val row = LinearLayout(this@EditorActivity).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        fun mini(label: Int, onClick: () -> Unit) = Button(this@EditorActivity).apply {
-            text = getString(label)
-            textSize = 11f
-            minHeight = dp(24)
-            minimumWidth = 0
-            setPadding(dp(4), dp(2), dp(4), dp(2))
-            background = ContextCompat.getDrawable(context, R.drawable.ed_btn)
-            setTextColor(getColor(R.color.ed_text_secondary))
-            stateListAnimator = null
-            setOnClickListener { onClick() }
-        }
+        fun mini(icon: Int, label: Int, onClick: () -> Unit) =
+            ImageButton(this@EditorActivity).apply {
+                setImageResource(icon)
+                contentDescription = getString(label)
+                setColorFilter(getColor(R.color.ed_text_secondary))
+                setBackgroundResource(R.drawable.ed_btn)
+                val size = dp(26)
+                layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                    marginEnd = dp(4)
+                }
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+                setOnClickListener { onClick() }
+            }
         when (track.type) {
             TrackType.VIDEO, TrackType.OVERLAY, TrackType.TEXT, TrackType.CAPTION -> {
-                row.addView(mini(if (track.hidden) R.string.ed_show else R.string.ed_hide) {
-                    toggleTrack(track.id) { it.copy(hidden = !it.hidden) }
-                })
-                row.addView(mini(if (track.locked) R.string.ed_unlock else R.string.ed_lock) {
-                    toggleTrack(track.id) { it.copy(locked = !it.locked) }
-                })
+                row.addView(
+                    mini(
+                        if (track.hidden) R.drawable.ic_eye_off else R.drawable.ic_eye,
+                        if (track.hidden) R.string.ed_show else R.string.ed_hide
+                    ) {
+                        toggleTrack(track.id) { it.copy(hidden = !it.hidden) }
+                    }
+                )
+                row.addView(
+                    mini(
+                        if (track.locked) R.drawable.ic_lock else R.drawable.ic_unlock,
+                        if (track.locked) R.string.ed_unlock else R.string.ed_lock
+                    ) {
+                        toggleTrack(track.id) { it.copy(locked = !it.locked) }
+                    }
+                )
             }
             TrackType.AUDIO, TrackType.EFFECT -> {
-                row.addView(mini(if (track.muted) R.string.ed_unmute_track else R.string.ed_mute_track) {
-                    toggleTrack(track.id) { it.copy(muted = !it.muted) }
-                })
-                row.addView(mini(if (track.locked) R.string.ed_unlock else R.string.ed_lock) {
-                    toggleTrack(track.id) { it.copy(locked = !it.locked) }
-                })
+                row.addView(
+                    mini(
+                        if (track.muted) R.drawable.ic_volume_off else R.drawable.ic_volume,
+                        if (track.muted) R.string.ed_unmute_track else R.string.ed_mute_track
+                    ) {
+                        toggleTrack(track.id) { it.copy(muted = !it.muted) }
+                    }
+                )
+                row.addView(
+                    mini(
+                        if (track.locked) R.drawable.ic_lock else R.drawable.ic_unlock,
+                        if (track.locked) R.string.ed_unlock else R.string.ed_lock
+                    ) {
+                        toggleTrack(track.id) { it.copy(locked = !it.locked) }
+                    }
+                )
             }
         }
         addView(row)
