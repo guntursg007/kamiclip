@@ -358,9 +358,17 @@ class EditorActivity : AppCompatActivity() {
 
     private fun renderNav() {
         projectName.text = project.name
-        saveState.text = getString(
+        val status = getString(
             if (autosaveDirty) R.string.ed_unsaved else R.string.ed_saved
         )
+        saveState.contentDescription = status
+        if (isWide) {
+            saveState.maxWidth = dp(140)
+            saveState.text = status
+        } else {
+            saveState.maxWidth = dp(18)
+            saveState.text = if (autosaveDirty) "\u25CF" else "\u2713"
+        }
         btnUndo.isEnabled = history.canUndo
         btnRedo.isEnabled = history.canRedo
     }

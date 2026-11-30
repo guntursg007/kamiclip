@@ -19,7 +19,7 @@
         android:background="@color/ed_panel"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
+        android:paddingHorizontal="8dp">
 
         <ImageView
             android:id="@+id/edLogo"
@@ -33,7 +33,7 @@
             style="@style/EdTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackground"
             android:paddingVertical="8dp"
@@ -43,8 +43,10 @@
             android:id="@+id/edSaveState"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
+            android:ellipsize="end"
             android:maxLines="1"
+            android:maxWidth="140dp"
             android:text="@string/ed_saved"
             android:textColor="@color/ed_text_muted"
             android:textSize="11sp" />
@@ -52,7 +54,7 @@
         <ImageButton
             android:id="@+id/edBtnUndo"
             style="@style/EdIconButton"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:contentDescription="@string/ed_undo"
             android:src="@drawable/ic_undo"
             android:tint="@color/ed_text_secondary" />
@@ -60,7 +62,7 @@
         <ImageButton
             android:id="@+id/edBtnRedo"
             style="@style/EdIconButton"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="2dp"
             android:contentDescription="@string/ed_redo"
             android:src="@drawable/ic_redo"
             android:tint="@color/ed_text_secondary" />
@@ -68,7 +70,7 @@
         <ImageButton
             android:id="@+id/edBtnClippers"
             style="@style/EdIconButton"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="2dp"
             android:contentDescription="@string/ed_clippers"
             android:src="@drawable/ic_clipper"
             android:tint="@color/ed_text_secondary" />
@@ -76,7 +78,7 @@
         <Button
             android:id="@+id/edBtnExport"
             style="@style/EdAccentButton"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:text="@string/ed_export" />
     </LinearLayout>
 
