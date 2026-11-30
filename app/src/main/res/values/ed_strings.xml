@@ -175,4 +175,19 @@
     <string name="ed_zoom_in">Zoom in</string>
     <string name="ed_play_d">Play or pause</string>
     <string name="ed_sheet_subtitle">Import, search and add to the timeline</string>
+
+    <!-- Subtitles inside the editor -->
+    <string name="ed_sub_attach">Attach subtitle</string>
+    <string name="ed_sub_title">Subtitle for %1$s</string>
+    <string name="ed_sub_url_hint">YouTube URL</string>
+    <string name="ed_sub_fetch_yt">Fetch from YouTube</string>
+    <string name="ed_sub_pick_file">Pick SRT/VTT file</string>
+    <string name="ed_sub_fetching">Fetching subtitles…</string>
+    <string name="ed_sub_saved">Subtitle attached: %1$d lines</string>
+    <string name="ed_sub_none">No subtitles found for that video.</string>
+    <string name="ed_sub_captions">Also add as caption track</string>
+    <string name="ed_sub_captions_done">%1$d captions added to the caption track</string>
+    <string name="ed_sub_need_timeline">Subtitles feed the AI analysis. Add the video to the timeline first to place captions.</string>
+    <string name="ed_sub_caption_note">Subtitles feed the AI analysis, so it judges the actual words. Captions are placed at the video\'s position on the timeline.</string>
+    <string name="ed_track_caption">Caption</string>
 </resources>
