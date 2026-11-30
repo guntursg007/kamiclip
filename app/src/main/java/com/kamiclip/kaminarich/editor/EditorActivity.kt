@@ -1083,17 +1083,20 @@ class EditorActivity : AppCompatActivity() {
         val row = LinearLayout(this@EditorActivity).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        fun mini(icon: Int, label: Int, onClick: () -> Unit) =
+        fun mini(icon: Int, label: Int, active: Boolean, onClick: () -> Unit) =
             ImageButton(this@EditorActivity).apply {
                 setImageResource(icon)
                 contentDescription = getString(label)
-                setColorFilter(getColor(R.color.ed_text_secondary))
+                setColorFilter(
+                    getColor(if (active) R.color.ed_text_primary else R.color.ed_text_secondary)
+                )
                 setBackgroundResource(R.drawable.ed_btn)
-                val size = dp(26)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                val size = dp(32)
                 layoutParams = LinearLayout.LayoutParams(size, size).apply {
                     marginEnd = dp(4)
                 }
-                setPadding(dp(5), dp(5), dp(5), dp(5))
+                setPadding(dp(6), dp(6), dp(6), dp(6))
                 setOnClickListener { onClick() }
             }
         when (track.type) {
@@ -1101,7 +1104,8 @@ class EditorActivity : AppCompatActivity() {
                 row.addView(
                     mini(
                         if (track.hidden) R.drawable.ic_eye_off else R.drawable.ic_eye,
-                        if (track.hidden) R.string.ed_show else R.string.ed_hide
+                        if (track.hidden) R.string.ed_show else R.string.ed_hide,
+                        track.hidden
                     ) {
                         toggleTrack(track.id) { it.copy(hidden = !it.hidden) }
                     }
@@ -1109,7 +1113,8 @@ class EditorActivity : AppCompatActivity() {
                 row.addView(
                     mini(
                         if (track.locked) R.drawable.ic_lock else R.drawable.ic_unlock,
-                        if (track.locked) R.string.ed_unlock else R.string.ed_lock
+                        if (track.locked) R.string.ed_unlock else R.string.ed_lock,
+                        track.locked
                     ) {
                         toggleTrack(track.id) { it.copy(locked = !it.locked) }
                     }
@@ -1119,7 +1124,8 @@ class EditorActivity : AppCompatActivity() {
                 row.addView(
                     mini(
                         if (track.muted) R.drawable.ic_volume_off else R.drawable.ic_volume,
-                        if (track.muted) R.string.ed_unmute_track else R.string.ed_mute_track
+                        if (track.muted) R.string.ed_unmute_track else R.string.ed_mute_track,
+                        track.muted
                     ) {
                         toggleTrack(track.id) { it.copy(muted = !it.muted) }
                     }
@@ -1127,7 +1133,8 @@ class EditorActivity : AppCompatActivity() {
                 row.addView(
                     mini(
                         if (track.locked) R.drawable.ic_lock else R.drawable.ic_unlock,
-                        if (track.locked) R.string.ed_unlock else R.string.ed_lock
+                        if (track.locked) R.string.ed_unlock else R.string.ed_lock,
+                        track.locked
                     ) {
                         toggleTrack(track.id) { it.copy(locked = !it.locked) }
                     }
