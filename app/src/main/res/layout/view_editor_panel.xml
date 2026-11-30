@@ -91,6 +91,13 @@
                     android:tint="@color/ed_text_secondary" />
             </LinearLayout>
 
+            <Button
+                android:id="@+id/edBtnSubtitle"
+                style="@style/EdBlockButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="8dp"
+                android:text="@string/ed_sub_attach" />
+
             <EditText
                 android:id="@+id/edMediaSearch"
                 style="@style/EdFieldInput"
