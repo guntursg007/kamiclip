@@ -1665,10 +1665,8 @@ class EditorActivity : AppCompatActivity() {
 
     private fun setupAiPane() {
         val btnAnalyze = findViewById<Button>(R.id.edBtnAiAnalyze)
-        val btnHighlights = findViewById<Button>(R.id.edBtnAiHighlights)
         val btnAutoCut = findViewById<Button>(R.id.edBtnAiAutoCut)
         btnAnalyze.setOnClickListener { aiAnalyse(autoCut = false) }
-        btnHighlights.setOnClickListener { aiAnalyse(autoCut = false) }
         btnAutoCut.setOnClickListener { aiAnalyse(autoCut = true) }
     }
 

@@ -280,12 +280,6 @@
                 android:text="@string/ed_ai_analyse" />
 
             <Button
-                android:id="@+id/edBtnAiHighlights"
-                style="@style/EdBlockButton"
-                android:layout_marginTop="8dp"
-                android:text="@string/ed_ai_highlights" />
-
-            <Button
                 android:id="@+id/edBtnAiAutoCut"
                 style="@style/EdBlockButton"
                 android:layout_marginTop="8dp"
