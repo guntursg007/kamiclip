@@ -173,6 +173,24 @@ object YouTubeExtractor {
         }
     }
 
+    /**
+     * Transcript only, no video download. The editor uses this to attach a
+     * YouTube video's subtitles to a video already in the media bin.
+     */
+    suspend fun fetchTranscript(
+        url: String,
+        onLog: (String) -> Unit
+    ): String = withContext(Dispatchers.IO) {
+        try {
+            init()
+            val info = StreamInfo.getInfo(ServiceList.YouTube, url)
+            buildTranscript(info, onLog)
+        } catch (e: Throwable) {
+            onLog(describe(e))
+            ""
+        }
+    }
+
     private fun mux(video: File, audio: File, out: File, onLog: (String) -> Unit): File? {
         if (out.exists()) out.delete()
         // Copy the AAC track when possible: no re-encode, so it is quick even for long clips.
