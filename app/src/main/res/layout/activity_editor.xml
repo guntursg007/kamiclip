@@ -413,10 +413,30 @@
                             android:layout_height="wrap_content">
 
                             <LinearLayout
-                                android:id="@+id/edTimelineLanes"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:orientation="vertical" />
+                                android:orientation="vertical">
+
+                                <com.kamiclip.kaminarich.editor.TimelineRulerView
+                                    android:id="@+id/edTimelineRuler"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="@dimen/ed_ruler_height"
+                                    android:background="@color/ed_panel" />
+
+                                <LinearLayout
+                                    android:id="@+id/edTimelineLanes"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical" />
+                            </LinearLayout>
+
+                            <View
+                                android:id="@+id/edPlayheadLine"
+                                android:layout_width="2dp"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/ed_playhead"
+                                android:clickable="false"
+                                android:focusable="false" />
                         </FrameLayout>
                     </HorizontalScrollView>
                 </ScrollView>

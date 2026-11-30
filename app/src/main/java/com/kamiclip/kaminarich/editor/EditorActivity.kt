@@ -166,6 +166,8 @@ class EditorActivity : AppCompatActivity() {
     private lateinit var timelineScrollH: HorizontalScrollView
     private lateinit var timelineScrollV: ScrollView
     private lateinit var timelineLanes: LinearLayout
+    private lateinit var timelineRuler: TimelineRulerView
+    private lateinit var playheadLine: View
 
     private var selection = mutableSetOf<String>()
     private var snapEnabled = true
@@ -197,6 +199,7 @@ class EditorActivity : AppCompatActivity() {
         setupInspector()
         setupTimeline()
         renderAll()
+        timelineScrollH.post { ensurePlayheadVisible() }
         observeJobBus()
     }
 
@@ -269,6 +272,8 @@ class EditorActivity : AppCompatActivity() {
         timelineScrollH = findViewById(R.id.edTimelineScrollH)
         timelineScrollV = findViewById(R.id.edTimelineScrollV)
         timelineLanes = findViewById(R.id.edTimelineLanes)
+        timelineRuler = findViewById(R.id.edTimelineRuler)
+        playheadLine = findViewById(R.id.edPlayheadLine)
         railGroup = findViewById(R.id.edMediaRail)
         inspectorGroup = findViewById(R.id.edInspectorScroll)
         inspectorHostSlot = findViewById(R.id.edInspectorHostSlot)
@@ -949,7 +954,7 @@ class EditorActivity : AppCompatActivity() {
         val target = (preview.currentPosition + delta * 1000 / fps).coerceAtLeast(0)
         preview.seekTo(target)
         btnPlay.setImageResource(R.drawable.ic_play)
-        updateTimecode()
+        seekPlayhead((target.toLong() * fps / 1000L))
     }
 
     private fun updateTimecode() {
@@ -968,9 +973,19 @@ class EditorActivity : AppCompatActivity() {
         playheadJob = lifecycleScope.launch {
             while (true) {
                 kotlinx.coroutines.delay(80)
-                if (preview.isPlaying) updateTimecode()
+                if (preview.isPlaying) updatePlaybackFrame()
             }
         }
+    }
+
+    /** Playback drives the playhead visual without touching history. */
+    private fun updatePlaybackFrame() {
+        val fps = project.fps.coerceAtLeast(1)
+        val frame = (preview.currentPosition * fps / 1000L)
+        val clamped = EditEngine.clampPlayhead(project.timeline, frame)
+        project = project.withTimeline(project.timeline.copy(playheadFrame = clamped))
+        updateTimecode()
+        updatePlayheadVisual(clamped)
     }
 
     private fun renderTransport() {
@@ -1055,16 +1070,19 @@ class EditorActivity : AppCompatActivity() {
         timelineLanes.removeAllViews()
         trackHeaders.removeAllViews()
         val tl = project.timeline
+        trackHeaders.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                resources.getDimensionPixelSize(R.dimen.ed_ruler_height)
+            )
+        })
         tl.tracks.sortedByDescending { it.index }.forEach { track ->
             trackHeaders.addView(headerView(track))
             timelineLanes.addView(laneView(track))
         }
-        timelineLanes.post {
-            timelineScrollH.scrollTo(
-                (Frames.toSeconds(tl.playheadFrame, project.fps) * pixelsPerSecond).toInt() -
-                        timelineScrollH.width / 2, 0
-            )
-        }
+        timelineRuler.pixelsPerSecond = pixelsPerSecond
+        timelineRuler.contentWidth = laneContentWidth()
+        updatePlayheadVisual(tl.playheadFrame)
     }
 
     private fun headerView(track: Track): LinearLayout = LinearLayout(this).apply {
@@ -1326,6 +1344,7 @@ class EditorActivity : AppCompatActivity() {
         project = project.withTimeline(project.timeline.copy(playheadFrame = clamped))
         renderPlayhead()
         renderInspector()
+        ensurePlayheadVisible()
     }
 
     private fun renderPlayhead() {
@@ -1333,6 +1352,29 @@ class EditorActivity : AppCompatActivity() {
         timecode.text = Frames.timecode(frame, project.fps)
         val total = Frames.timecode(project.timeline.contentEndFrame(), project.fps)
         durationLabel.text = "/ $total"
+        updatePlayheadVisual(frame)
+    }
+
+    /** The line lives inside the horizontal scroll, so it travels with the lanes. */
+    private fun updatePlayheadVisual(frame: Long) {
+        val max = laneContentWidth()
+        val x = framesToPx(frame).coerceIn(0, max)
+        playheadLine.translationX = x.toFloat() - dp(1)
+    }
+
+    /** Only scroll when the playhead actually leaves the viewport. */
+    private fun ensurePlayheadVisible() {
+        val viewWidth = timelineScrollH.width
+        if (viewWidth <= 0) return
+        val x = framesToPx(project.timeline.playheadFrame)
+        val scroll = timelineScrollH.scrollX
+        val margin = dp(24)
+        when {
+            x < scroll + margin ->
+                timelineScrollH.smoothScrollTo((x - margin).coerceAtLeast(0), 0)
+            x > scroll + viewWidth - margin ->
+                timelineScrollH.smoothScrollTo((x - viewWidth + margin).coerceAtLeast(0), 0)
+        }
     }
 
     // ------------------------------------------------------------ edit tools

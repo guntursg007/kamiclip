@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="ed_bar_height">56dp</dimen>
+    <dimen name="ed_ruler_height">24dp</dimen>
     <dimen name="ed_transport_height">56dp</dimen>
     <dimen name="ed_toolbar_height">48dp</dimen>
     <dimen name="ed_rail_width">0dp</dimen>
