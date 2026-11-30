@@ -123,6 +123,13 @@
     <string name="ed_track_audio">Audio %1$d</string>
     <string name="ed_track_text">Text</string>
     <string name="ed_track_caption">Captions</string>
+    <string name="ed_ai_silence">Buang Jeda</string>
+    <string name="ed_silence_scanning">Scanning for silences…</string>
+    <string name="ed_silence_none">No silence long enough to cut.</string>
+    <string name="ed_silence_found">%1$d silences found, %2$s s of dead air</string>
+    <string name="ed_silence_confirm">Cut %1$d silences (%2$s s of dead air) from this video\'s timeline clips? The timeline will shorten. You can undo afterwards.</string>
+    <string name="ed_silence_apply">Cut them</string>
+    <string name="ed_silence_done">Dead air removed: %1$s s</string>
     <string name="ed_hide">Hide</string>
     <string name="ed_show">Show</string>
     <string name="ed_lock">Lock</string>
