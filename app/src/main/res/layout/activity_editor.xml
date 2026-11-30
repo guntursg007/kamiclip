@@ -254,6 +254,15 @@
                     android:paddingHorizontal="8dp">
 
                     <Button
+                        android:id="@+id/edBtnProperties"
+                        style="@style/EdToolButton"
+                        android:drawableStart="@drawable/ic_edit"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_properties"
+                        android:visibility="gone" />
+
+                    <Button
                         android:id="@+id/edToolSelect"
                         style="@style/EdToolButton"
                         android:drawableStart="@drawable/ic_check"
@@ -413,15 +422,21 @@
         </LinearLayout>
 
         <!-- Inspector. Hidden below 600dp and shown in the sheet there. -->
+        <FrameLayout
+            android:id="@+id/edInspectorHostSlot"
+            android:layout_width="@dimen/ed_inspector_width"
+            android:layout_height="match_parent"
+            android:background="@color/ed_panel"
+            android:visibility="gone">
+
         <ScrollView
             android:id="@+id/edInspectorScroll"
-            android:layout_width="@dimen/ed_inspector_width"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@color/ed_panel"
             android:clipToPadding="false"
             android:fillViewport="true"
-            android:scrollbars="none"
-            android:visibility="gone">
+            android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -445,6 +460,7 @@
                 <include layout="@layout/view_editor_inspector" />
             </LinearLayout>
         </ScrollView>
+        </FrameLayout>
     </LinearLayout>
 
     <!-- sheet scrim -->

@@ -60,6 +60,7 @@ class EditorActivity : AppCompatActivity() {
 
     private lateinit var railGroup: View
     private lateinit var inspectorGroup: View
+    private lateinit var inspectorHostSlot: FrameLayout
     private lateinit var sheetGroup: View
     private lateinit var sheetScrim: View
     private lateinit var mediaSheet: View
@@ -82,6 +83,7 @@ class EditorActivity : AppCompatActivity() {
     private lateinit var btnRedo: ImageButton
     private lateinit var btnClippers: ImageButton
     private lateinit var btnExport: Button
+    private lateinit var btnProperties: Button
 
     private lateinit var tabMedia: Button
     private lateinit var tabAudio: Button
@@ -219,6 +221,7 @@ class EditorActivity : AppCompatActivity() {
         btnRedo = findViewById<View>(R.id.edBtnRedo) as ImageButton
         btnClippers = findViewById<View>(R.id.edBtnClippers) as ImageButton
         btnExport = findViewById(R.id.edBtnExport)
+        btnProperties = findViewById(R.id.edBtnProperties)
         tabMedia = findViewById(R.id.edTabMedia)
         tabAudio = findViewById(R.id.edTabAudio)
         tabText = findViewById(R.id.edTabText)
@@ -250,6 +253,40 @@ class EditorActivity : AppCompatActivity() {
         durationLabel = findViewById(R.id.edDuration)
         speedSpinner = findViewById(R.id.edSpeedSpinner)
         btnFullscreen = findViewById<View>(R.id.edBtnFullscreen) as ImageButton
+        bindInspectorViews()
+        toolSelect = findViewById(R.id.edToolSelect)
+        toolSplit = findViewById(R.id.edToolSplit)
+        toolDelete = findViewById(R.id.edToolDelete)
+        toolDuplicate = findViewById(R.id.edToolDuplicate)
+        toolSnap = findViewById(R.id.edToolSnap)
+        toolRipple = findViewById(R.id.edToolRipple)
+        zoomOut = findViewById<View>(R.id.edZoomOut) as ImageButton
+        zoomSlider = findViewById(R.id.edZoomSlider)
+        zoomIn = findViewById<View>(R.id.edZoomIn) as ImageButton
+        zoomFit = findViewById(R.id.edZoomFit)
+        btnAddTrack = findViewById(R.id.edBtnAddTrack)
+        trackHeaders = findViewById(R.id.edTrackHeaders)
+        timelineScrollH = findViewById(R.id.edTimelineScrollH)
+        timelineScrollV = findViewById(R.id.edTimelineScrollV)
+        timelineLanes = findViewById(R.id.edTimelineLanes)
+        railGroup = findViewById(R.id.edMediaRail)
+        inspectorGroup = findViewById(R.id.edInspectorScroll)
+        inspectorHostSlot = findViewById(R.id.edInspectorHostSlot)
+        sheetGroup = findViewById(R.id.edMediaSheet)
+        sheetScrim = findViewById(R.id.edSheetScrim)
+        mediaSheet = findViewById(R.id.edMediaSheet)
+        btnMediaSheet = findViewById(R.id.edBtnMediaSheet)
+        btnCloseSheet = findViewById(R.id.edBtnCloseSheet)
+        sheetTitle = findViewById(R.id.edSheetTitle)
+        sheetSubtitle = findViewById(R.id.edSheetSubtitle)
+        railHostSlot = findViewById(R.id.edRailHostSlot)
+        sheetHostSlot = findViewById(R.id.edSheetHostSlot)
+        panelHost = findViewById(R.id.edPanelHost)
+        applyMotion()
+    }
+
+    /** The inspector tree can live in the rail or the sheet; rebind on every move. */
+    private fun bindInspectorViews() {
         inspectorTitle = findViewById(R.id.edInspectorTitle)
         inspectorMeta = findViewById(R.id.edInspectorMeta)
         inspectorProject = findViewById(R.id.edInspectorProject)
@@ -280,34 +317,6 @@ class EditorActivity : AppCompatActivity() {
         textColor = findViewById(R.id.edTextColor)
         textShadow = findViewById(R.id.edTextShadow)
         btnApplyText = findViewById(R.id.edBtnApplyText)
-        toolSelect = findViewById(R.id.edToolSelect)
-        toolSplit = findViewById(R.id.edToolSplit)
-        toolDelete = findViewById(R.id.edToolDelete)
-        toolDuplicate = findViewById(R.id.edToolDuplicate)
-        toolSnap = findViewById(R.id.edToolSnap)
-        toolRipple = findViewById(R.id.edToolRipple)
-        zoomOut = findViewById<View>(R.id.edZoomOut) as ImageButton
-        zoomSlider = findViewById(R.id.edZoomSlider)
-        zoomIn = findViewById<View>(R.id.edZoomIn) as ImageButton
-        zoomFit = findViewById(R.id.edZoomFit)
-        btnAddTrack = findViewById(R.id.edBtnAddTrack)
-        trackHeaders = findViewById(R.id.edTrackHeaders)
-        timelineScrollH = findViewById(R.id.edTimelineScrollH)
-        timelineScrollV = findViewById(R.id.edTimelineScrollV)
-        timelineLanes = findViewById(R.id.edTimelineLanes)
-        railGroup = findViewById(R.id.edMediaRail)
-        inspectorGroup = findViewById(R.id.edInspectorScroll)
-        sheetGroup = findViewById(R.id.edMediaSheet)
-        sheetScrim = findViewById(R.id.edSheetScrim)
-        mediaSheet = findViewById(R.id.edMediaSheet)
-        btnMediaSheet = findViewById(R.id.edBtnMediaSheet)
-        btnCloseSheet = findViewById(R.id.edBtnCloseSheet)
-        sheetTitle = findViewById(R.id.edSheetTitle)
-        sheetSubtitle = findViewById(R.id.edSheetSubtitle)
-        railHostSlot = findViewById(R.id.edRailHostSlot)
-        sheetHostSlot = findViewById(R.id.edSheetHostSlot)
-        panelHost = findViewById(R.id.edPanelHost)
-        applyMotion()
     }
 
     /** One easing curve, small press scale, no looping motion. */
@@ -410,13 +419,10 @@ class EditorActivity : AppCompatActivity() {
 
     private fun applyPanelLayout(wide: Boolean) {
         railGroup.visibility = if (wide && !focusMode) View.VISIBLE else View.GONE
-        inspectorGroup.visibility = if (wide && !focusMode) View.VISIBLE else View.GONE
+        inspectorHostSlot.visibility = if (wide && !focusMode) View.VISIBLE else View.GONE
         btnMediaSheet.visibility = if (!wide && !focusMode) View.VISIBLE else View.GONE
         previewStage.maxHeightFraction = if (wide || focusMode) 1f else 0.4f
-        val compactBar = resources.configuration.screenWidthDp < 360
-        findViewById<View>(R.id.edLogo).visibility =
-            if (compactBar) View.GONE else View.VISIBLE
-        saveState.visibility = if (compactBar) View.GONE else View.VISIBLE
+        updatePropertiesButton()
         hideSheetInstant()
         attachPanel(railHostSlot)
     }
@@ -429,6 +435,7 @@ class EditorActivity : AppCompatActivity() {
         sheetGroup.alpha = 1f
         sheetGroup.translationY = 0f
         sheetScrim.alpha = 1f
+        attachInspector(inspectorHostSlot)
     }
 
     /** The panel is one view tree; only its parent changes. */
@@ -446,8 +453,47 @@ class EditorActivity : AppCompatActivity() {
         )
     }
 
+    /** The inspector is one view tree; it moves between the rail slot and the sheet. */
+    private fun attachInspector(slot: FrameLayout) {
+        (inspectorGroup.parent as? ViewGroup)?.removeView(inspectorGroup)
+        if (slot === sheetHostSlot) {
+            val height = minOf(dp(520), (resources.displayMetrics.heightPixels * 0.62f).toInt())
+            slot.layoutParams = slot.layoutParams.apply { this.height = height }
+        }
+        slot.addView(
+            inspectorGroup,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+    }
+
+    private fun updatePropertiesButton() {
+        btnProperties.visibility =
+            if (!isWide && !focusMode && selection.isNotEmpty()) View.VISIBLE else View.GONE
+    }
+
     private fun openSheet(tab: Button) {
+        attachInspector(inspectorHostSlot)
         attachPanel(sheetHostSlot)
+        showSheet()
+        sheetSubtitle.text = getString(R.string.ed_sheet_subtitle)
+        tab.performClick()
+    }
+
+    private fun showInspectorSheet() {
+        if (isWide || focusMode) return
+        attachPanel(railHostSlot)
+        attachInspector(sheetHostSlot)
+        bindInspectorViews()
+        renderInspector()
+        sheetTitle.text = getString(R.string.ed_properties)
+        sheetSubtitle.text = getString(R.string.ed_properties_hint)
+        showSheet()
+    }
+
+    private fun showSheet() {
         sheetGroup.animate().cancel()
         sheetScrim.animate().cancel()
         sheetGroup.visibility = View.VISIBLE
@@ -458,13 +504,12 @@ class EditorActivity : AppCompatActivity() {
         sheetGroup.animate().alpha(1f).translationY(0f)
             .setDuration(180).setInterpolator(DecelerateInterpolator()).start()
         sheetScrim.animate().alpha(1f).setDuration(180).start()
-        sheetSubtitle.text = getString(R.string.ed_sheet_subtitle)
-        tab.performClick()
     }
 
     private fun closeSheet() {
         if (sheetGroup.visibility != View.VISIBLE) {
             attachPanel(railHostSlot)
+            attachInspector(inspectorHostSlot)
             return
         }
         sheetGroup.animate().cancel()
@@ -479,6 +524,7 @@ class EditorActivity : AppCompatActivity() {
         sheetScrim.animate().alpha(0f).setDuration(140)
             .withEndAction { sheetScrim.visibility = View.GONE }.start()
         attachPanel(railHostSlot)
+        attachInspector(inspectorHostSlot)
     }
 
     private fun setupTabs() {
@@ -519,6 +565,7 @@ class EditorActivity : AppCompatActivity() {
         btnRedo.setOnClickListener { redo() }
         btnClippers.setOnClickListener { startActivity(Intent(this, MainActivity::class.java)) }
         btnExport.setOnClickListener { showExportDialog() }
+        btnProperties.setOnClickListener { showInspectorSheet() }
         findViewById<Button>(R.id.edToolAi).setOnClickListener { openAiPanel() }
         projectName.setOnClickListener { showRenameDialog() }
         filterAll.setOnClickListener { setFilter(Filter.ALL) }
@@ -1457,6 +1504,7 @@ class EditorActivity : AppCompatActivity() {
         if (fpsSpinner.selectedItemPosition != fpsIdx) {
             fpsSpinner.setSelection(fpsIdx)
         }
+        updatePropertiesButton()
     }
 
     private fun fillVideoProps(clip: Clip) {

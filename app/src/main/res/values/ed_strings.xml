@@ -30,6 +30,7 @@
     <string name="ed_text_hint">Type the on-screen text</string>
     <string name="ed_add_to_timeline">Add to timeline</string>
     <string name="ed_text_note">Text clips go on the text track and render burned into the video.</string>
+    <string name="ed_properties_hint">Edit the selected clip</string>
     <string name="ed_ai_tools">AI tools</string>
     <string name="ed_ai_idle">Import a video first, then run the analyser.</string>
     <string name="ed_ai_analyse">Analyse full video</string>
