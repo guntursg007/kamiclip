@@ -65,7 +65,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -95,13 +95,13 @@
                 android:id="@+id/edBtnSubtitle"
                 style="@style/EdBlockButton"
                 android:layout_width="match_parent"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/ed_sub_attach" />
 
             <EditText
                 android:id="@+id/edMediaSearch"
                 style="@style/EdFieldInput"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:drawableStart="@drawable/ic_search_small"
                 android:drawablePadding="8dp"
                 android:drawableTint="@color/ed_text_muted"
@@ -113,7 +113,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:orientation="horizontal">
 
                 <Button
@@ -138,7 +138,7 @@
                 android:id="@+id/edMediaList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
@@ -156,7 +156,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <TextView
                 style="@style/EdSectionTitle"
@@ -184,7 +184,7 @@
                 android:id="@+id/edAudioList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
@@ -202,7 +202,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <TextView
                 style="@style/EdSectionTitle"
@@ -211,7 +211,7 @@
             <EditText
                 android:id="@+id/edTextContent"
                 style="@style/EdFieldMultiline"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:hint="@string/ed_text_hint"
                 android:inputType="textMultiLine"
                 android:minLines="2" />
@@ -219,7 +219,7 @@
             <Button
                 android:id="@+id/edBtnAddText"
                 style="@style/EdBlockButton"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:drawableStart="@drawable/ic_add"
                 android:drawablePadding="6dp"
                 android:drawableTint="@color/ed_text_primary"
@@ -248,7 +248,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <TextView
                 style="@style/EdSectionTitle"
@@ -257,7 +257,7 @@
             <EditText
                 android:id="@+id/edSetBase"
                 style="@style/EdFieldInput"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:hint="@string/label_base"
                 android:inputType="textUri"
                 android:singleLine="true" />
@@ -265,7 +265,7 @@
             <EditText
                 android:id="@+id/edSetKey"
                 style="@style/EdFieldInput"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:hint="@string/label_key"
                 android:inputType="textPassword"
                 android:singleLine="true" />
@@ -275,19 +275,19 @@
                 style="@style/EdFieldSpinner"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
-                android:layout_marginTop="8dp" />
+                android:layout_marginTop="12dp" />
 
             <Button
                 android:id="@+id/edBtnLoadModels"
                 style="@style/EdBlockButton"
                 android:layout_width="match_parent"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/btn_models" />
 
             <EditText
                 android:id="@+id/edSetTarget"
                 style="@style/EdFieldInput"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:hint="@string/label_target"
                 android:inputType="number"
                 android:singleLine="true" />
@@ -295,7 +295,7 @@
             <EditText
                 android:id="@+id/edSetCount"
                 style="@style/EdFieldInput"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:hint="@string/label_count"
                 android:inputType="number"
                 android:singleLine="true" />
@@ -304,7 +304,7 @@
                 android:id="@+id/edBtnSaveSettings"
                 style="@style/EdBlockButton"
                 android:layout_width="match_parent"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/btn_save" />
 
             <TextView
@@ -360,30 +360,90 @@
             <Button
                 android:id="@+id/edBtnAiAutoCut"
                 style="@style/EdBlockButton"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/ed_ai_autocut" />
 
             <Button
                 android:id="@+id/edBtnAiSilence"
                 style="@style/EdBlockButton"
                 android:layout_width="match_parent"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/ed_ai_silence" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/ed_ai_suggestions"
-                android:textColor="@color/ed_text_secondary"
-                android:textSize="12sp" />
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/ed_tgl_autocut"
+                    android:textColor="@color/ed_text_primary"
+                    android:textSize="14sp" />
+
+                <Switch
+                    android:id="@+id/edSwAutoCut"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/ed_tgl_silence"
+                    android:textColor="@color/ed_text_primary"
+                    android:textSize="14sp" />
+
+                <Switch
+                    android:id="@+id/edSwSilence"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/ed_tgl_captions"
+                    android:textColor="@color/ed_text_primary"
+                    android:textSize="14sp" />
+
+                <Switch
+                    android:id="@+id/edSwCaptions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/EdSectionTitle"
+                android:layout_marginTop="12dp"
+                android:text="@string/ed_ai_suggestions" />
 
             <LinearLayout
                 android:id="@+id/edSuggestionList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
