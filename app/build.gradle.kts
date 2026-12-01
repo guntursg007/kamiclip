@@ -11,8 +11,8 @@ android {
         applicationId = "com.kamiclip.kaminarich"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.6"
+        versionCode = 8
+        versionName = "2.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -70,8 +70,11 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
-    // Local ffmpeg build: x264 + AAC, 9:16 render.
-    implementation("com.arthenica:ffmpeg-kit-full-gpl:6.0-2")
+    // FFmpegKit full-gpl: x264 + AAC, 9:16 render. Maintained fork
+    // (dev.ffmpegkit-maintained) of the retired com.arthenica line: same
+    // package/API, native libs rebuilt with 16 KB page alignment so the
+    // APK installs on 16 KB-page devices (Android 15, e.g. Poco F7).
+    implementation("dev.ffmpegkit-maintained:ffmpeg-kit-full-gpl:8.1.9")
     // YouTube extraction. v0.24 and older get zero streams now; v0.27.1 matches current YouTube.
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
