@@ -51,6 +51,28 @@ object Prefs {
         sp(ctx).edit().putBoolean("auto_cut", on).apply()
     }
 
+    /** Auto Clip popup toggles (editor tool strip + AI pane share these). */
+    fun autoClipAutoCut(ctx: Context): Boolean =
+        sp(ctx).getBoolean("autoclip_autocut", true)
+
+    fun setAutoClipAutoCut(ctx: Context, on: Boolean) {
+        sp(ctx).edit().putBoolean("autoclip_autocut", on).apply()
+    }
+
+    fun autoClipSilence(ctx: Context): Boolean =
+        sp(ctx).getBoolean("autoclip_silence", false)
+
+    fun setAutoClipSilence(ctx: Context, on: Boolean) {
+        sp(ctx).edit().putBoolean("autoclip_silence", on).apply()
+    }
+
+    fun autoClipCaptions(ctx: Context): Boolean =
+        sp(ctx).getBoolean("autoclip_captions", true)
+
+    fun setAutoClipCaptions(ctx: Context, on: Boolean) {
+        sp(ctx).edit().putBoolean("autoclip_captions", on).apply()
+    }
+
     /** 0 means no clip limit: the AI decides how many clips fit the budget. */
     fun clipCount(ctx: Context): Int = sp(ctx).getInt("clip_count", 5)
 
