@@ -14,6 +14,10 @@
     <string name="ed_tab_text">Teks</string>
     <string name="ed_tab_ai">AI</string>
     <string name="ed_import_media">Impor media</string>
+    <string name="ed_import_opt_youtube">Dari link YouTube</string>
+    <string name="ed_import_opt_local">Dari file lokal</string>
+    <string name="ed_import_opt_subtitle">Tambah subtitle</string>
+    <string name="ed_autoclip_label">Auto Clip</string>
     <string name="ed_import_youtube">Impor dari YouTube</string>
     <string name="ed_search_media">Cari media</string>
     <string name="ed_filter_all">Semua</string>
