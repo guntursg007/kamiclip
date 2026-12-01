@@ -14,6 +14,7 @@
     <color name="ink_raised">#1A1E28</color>
     <color name="ink_raised2">#222836</color>
     <color name="ink_hairline">#1F2431</color>
+    <color name="ink_line">#39415A</color>
 
     <!-- Legacy surface aliases (activity_main + editor use these names) -->
     <color name="bg">@color/ink_bg</color>
