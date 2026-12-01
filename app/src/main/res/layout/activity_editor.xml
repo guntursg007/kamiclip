@@ -267,6 +267,7 @@
                     <Button
                         android:id="@+id/edBtnProperties"
                         style="@style/EdToolButton"
+                        android:layout_marginStart="4dp"
                         android:drawableStart="@drawable/ic_edit"
                         android:drawablePadding="6dp"
                         android:drawableTint="@color/ed_text_secondary"
@@ -276,6 +277,7 @@
                     <Button
                         android:id="@+id/edToolSelect"
                         style="@style/EdToolButton"
+                        android:layout_marginStart="4dp"
                         android:drawableStart="@drawable/ic_check"
                         android:drawablePadding="6dp"
                         android:drawableTint="@color/ed_text_secondary"
