@@ -859,7 +859,7 @@ class EditorActivity : AppCompatActivity() {
             durationFrames = sourceFrames.coerceAtLeast(EditEngine.MIN_CLIP_FRAMES),
             sourceInFrame = 0L,
             name = a.displayName,
-            color = if (isAudio) "#22C55E" else "#3B82F6"
+            color = if (isAudio) "#16211D" else "#1B2231"
         )
         val placed = EditEngine.place(project.timeline, clip) ?: run {
             toast(getString(R.string.ed_locked))
@@ -1295,13 +1295,13 @@ class EditorActivity : AppCompatActivity() {
             addView(TextView(this@EditorActivity).apply {
                 text = Frames.timecode(clip.durationFrames, project.fps)
                 setTextColor(getColor(R.color.ed_clip_meta))
-                textSize = 10f
+                textSize = 11f
                 typeface = android.graphics.Typeface.MONOSPACE
             })
             if (clip.aiGenerated) {
                 addView(TextView(this@EditorActivity).apply {
                     text = getString(R.string.ed_ai_tag)
-                    textSize = 10f
+                    textSize = 11f
                     setTextColor(getColor(R.color.ed_clip_meta))
                 })
             }
@@ -2003,7 +2003,7 @@ class EditorActivity : AppCompatActivity() {
                 row.addView(TextView(this@EditorActivity).apply {
                     text = s.reason
                     setTextColor(getColor(R.color.ed_text_secondary))
-                    textSize = 10f
+                    textSize = 11f
                     maxLines = 2
                     ellipsize = android.text.TextUtils.TruncateAt.END
                 })
@@ -2015,7 +2015,7 @@ class EditorActivity : AppCompatActivity() {
                     text = Frames.timecode(s.startFrame, project.fps) + " - " +
                             Frames.timecode(s.startFrame + s.durationFrames, project.fps)
                     setTextColor(getColor(R.color.ed_text_muted))
-                    textSize = 10f
+                    textSize = 11f
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 })
                 fun mini(label: Int, onClick: () -> Unit) = Button(this@EditorActivity).apply {
@@ -2057,7 +2057,7 @@ class EditorActivity : AppCompatActivity() {
             durationFrames = s.durationFrames,
             sourceInFrame = s.startFrame,
             name = s.title,
-            color = "#8B5CF6",
+            color = "#1B2231",
             aiGenerated = true,
             aiTitle = s.title,
             aiReason = s.reason
