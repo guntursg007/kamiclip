@@ -248,6 +248,14 @@
                     android:paddingHorizontal="8dp">
 
                     <Button
+                        android:id="@+id/edBtnImportTop"
+                        style="@style/EdAccentButton"
+                        android:drawableStart="@drawable/ic_add"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="@color/accent_ink"
+                        android:text="@string/ed_import_media" />
+
+                    <Button
                         android:id="@+id/edBtnProperties"
                         style="@style/EdToolButton"
                         android:drawableStart="@drawable/ic_edit"
@@ -379,12 +387,20 @@
                 android:layout_weight="1"
                 android:orientation="horizontal">
 
-                <LinearLayout
-                    android:id="@+id/edTrackHeaders"
+                <ScrollView
+                    android:id="@+id/edTrackHeadersScroll"
                     android:layout_width="@dimen/ed_track_header_width"
                     android:layout_height="match_parent"
                     android:background="@color/ed_panel"
-                    android:orientation="vertical" />
+                    android:fillViewport="true"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/edTrackHeaders"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
 
                 <ScrollView
                     android:id="@+id/edTimelineScrollV"
