@@ -79,6 +79,39 @@
         android:layout_height="1dp"
         android:background="@color/ed_border" />
 
+    <!-- Global job status: import, download, AI and render progress are
+         mirrored here so they stay visible from every pane. -->
+    <LinearLayout
+        android:id="@+id/edStatusBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ed_panel"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/edProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:indeterminate="false"
+            android:max="100" />
+
+        <TextView
+            android:id="@+id/edStatusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/ed_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
     <!-- body -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -122,10 +155,10 @@
                 android:id="@+id/edPreviewFrame"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginHorizontal="8dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp"
                 android:layout_weight="1"
-                android:background="@color/ed_app_background"
+                android:background="@drawable/ed_preview_frame"
                 android:padding="8dp">
 
                 <com.kamiclip.kaminarich.editor.AspectFrameLayout
@@ -236,7 +269,12 @@
                 android:id="@+id/edToolStrip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/ed_strip_bar"
                 android:overScrollMode="never"
+                android:padding="6dp"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -523,6 +561,13 @@
         android:background="@drawable/ed_sheet_bg"
         android:orientation="vertical"
         android:visibility="gone">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/ed_handle" />
 
         <LinearLayout
             android:layout_width="match_parent"
