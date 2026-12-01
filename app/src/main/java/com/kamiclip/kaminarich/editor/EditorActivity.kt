@@ -17,6 +17,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
@@ -99,6 +100,10 @@ class EditorActivity : AppCompatActivity() {
     private lateinit var filterAudio: Button
     private lateinit var suggestionList: LinearLayout
     private lateinit var aiState: TextView
+    private lateinit var statusBar: LinearLayout
+    private lateinit var statusProgress: ProgressBar
+    private lateinit var statusText: TextView
+    private var statusToken = 0
     private lateinit var textContent: EditText
 
     private lateinit var preview: VideoView
@@ -272,6 +277,9 @@ class EditorActivity : AppCompatActivity() {
         filterAudio = findViewById(R.id.edFilterAudio)
         suggestionList = findViewById(R.id.edSuggestionList)
         aiState = findViewById(R.id.edAiState)
+        statusBar = findViewById(R.id.edStatusBar)
+        statusProgress = findViewById(R.id.edProgress)
+        statusText = findViewById(R.id.edStatusText)
         textContent = findViewById(R.id.edTextContent)
         preview = findViewById(R.id.edPreview)
         previewOverlay = findViewById(R.id.edPreviewOverlay)
@@ -415,10 +423,44 @@ class EditorActivity : AppCompatActivity() {
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
+    /** Shows the global status bar under the top bar. pct < 0 = spinner. */
+    private fun showStatus(text: String, pct: Int) {
+        statusToken++
+        statusBar.visibility = View.VISIBLE
+        statusText.text = text
+        if (pct < 0) {
+            statusProgress.isIndeterminate = true
+        } else {
+            statusProgress.isIndeterminate = false
+            statusProgress.progress = pct.coerceIn(0, 100)
+        }
+    }
+
+    private fun hideStatus() {
+        statusToken++
+        statusBar.visibility = View.GONE
+    }
+
+    /** Shows a finished state at 100%, then hides unless a newer job came. */
+    private fun showStatusDone(text: String) {
+        showStatus(text, 100)
+        val token = statusToken
+        statusBar.postDelayed({
+            if (statusToken == token) statusBar.visibility = View.GONE
+        }, 2500)
+    }
+
     private fun observeJobBus() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 JobBus.state.collect { s ->
+                    val err = s.error
+                    when {
+                        err != null -> showStatus(err, 0)
+                        s.busy -> showStatus(s.stage, s.progress)
+                        s.progress == 100 && s.stage.isNotBlank() ->
+                            showStatusDone(s.stage)
+                    }
                     val src = s.source
                     if (src != null && project.assets.none { it.path == src.file }) {
                         val asset = EditorBridge.assetFrom(this@EditorActivity, src)
@@ -849,6 +891,7 @@ class EditorActivity : AppCompatActivity() {
             )
         } catch (_: Exception) {
         }
+        showStatus(getString(R.string.ed_status_importing), -1)
         lifecycleScope.launch {
             try {
                 val info = withContext(Dispatchers.IO) {
@@ -859,8 +902,11 @@ class EditorActivity : AppCompatActivity() {
                 showMediaPaneForAudio(info.kind == AssetKind.AUDIO)
                 renderMediaBin()
                 autosave()
+                showStatusDone(getString(R.string.ed_status_imported))
             } catch (e: Exception) {
-                toast(getString(R.string.ed_import_failed, e.message ?: ""))
+                val msg = getString(R.string.ed_import_failed, e.message ?: "")
+                toast(msg)
+                showStatus(msg, 0)
             }
         }
     }
@@ -1968,16 +2014,19 @@ class EditorActivity : AppCompatActivity() {
         }
         if (silenceJob?.isActive == true) return
         aiState.text = getString(R.string.ed_silence_scanning)
+        showStatus(getString(R.string.ed_silence_scanning), -1)
         silenceJob = lifecycleScope.launch {
             val silences = SilenceScan.scan(File(asset.path))
             if (silences.isEmpty()) {
                 aiState.text = getString(R.string.ed_silence_none)
+                showStatusDone(getString(R.string.ed_silence_none))
                 return@launch
             }
             val total = silences.sumOf { it.duration }
             aiState.text = getString(
                 R.string.ed_silence_found, silences.size, "%.1f".format(total)
             )
+            showStatusDone(aiState.text.toString())
             AlertDialog.Builder(this@EditorActivity)
                 .setTitle(R.string.ed_ai_silence)
                 .setMessage(
@@ -2074,6 +2123,7 @@ class EditorActivity : AppCompatActivity() {
         }
         if (!changed) {
             aiState.text = getString(R.string.ed_silence_none)
+            showStatusDone(getString(R.string.ed_silence_none))
             return
         }
         commit("buang jeda", tl)
@@ -2083,6 +2133,7 @@ class EditorActivity : AppCompatActivity() {
             R.string.ed_silence_done, "%.1f".format(Frames.toSeconds(removedFrames, fps))
         )
         aiState.text = msg
+        showStatusDone(msg)
         toast(msg)
     }
 
@@ -2111,6 +2162,7 @@ class EditorActivity : AppCompatActivity() {
         val asset = pickVideoAsset() ?: return
         if (aiJob != null && aiJob?.isActive == true) return
         aiState.text = getString(R.string.ed_ai_running)
+        showStatus(getString(R.string.ed_ai_running), -1)
         aiJob = lifecycleScope.launch {
             try {
                 val clips = EditorBridge.analyse(
@@ -2120,7 +2172,11 @@ class EditorActivity : AppCompatActivity() {
                     targetSeconds = Prefs.targetSeconds(this@EditorActivity),
                     autoCut = autoCut,
                     onLog = {},
-                    onProgress = { p -> aiState.text = getString(R.string.ed_ai_running) + " ($p%)" }
+                    onProgress = { p ->
+                        val msg = getString(R.string.ed_ai_running) + " ($p%)"
+                        aiState.text = msg
+                        showStatus(msg, p)
+                    }
                 )
                 val suggestions = EditorBridge.suggestionsFrom(clips, asset, project.fps)
                 project = project.copy(suggestions = suggestions)
@@ -2128,8 +2184,10 @@ class EditorActivity : AppCompatActivity() {
                 aiLastRunOk = true
                 aiState.text = getString(R.string.ed_ai_done, suggestions.size)
                 if (suggestions.isEmpty()) aiState.text = getString(R.string.ed_ai_empty)
+                showStatusDone(aiState.text.toString())
             } catch (e: Exception) {
                 aiState.text = e.message ?: getString(R.string.ed_ai_empty)
+                showStatus(aiState.text.toString(), 0)
             }
         }
     }
