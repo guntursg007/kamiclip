@@ -15,6 +15,10 @@
     <string name="ed_tab_ai">AI Tools</string>
     <string name="ed_tab_ai_short">AI</string>
     <string name="ed_import_media">Import media</string>
+    <string name="ed_import_opt_youtube">From a YouTube link</string>
+    <string name="ed_import_opt_local">From a local file</string>
+    <string name="ed_import_opt_subtitle">Add subtitles</string>
+    <string name="ed_autoclip_label">Auto Clip</string>
     <string name="ed_import_youtube">Import from YouTube</string>
     <string name="ed_search_media">Search media</string>
     <string name="ed_filter_all">All</string>
