@@ -85,7 +85,7 @@
                 <ImageButton
                     android:id="@+id/edBtnYoutube"
                     style="@style/EdIconButton"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="4dp"
                     android:contentDescription="@string/ed_import_youtube"
                     android:src="@drawable/ic_youtube"
                     android:tint="@color/ed_text_secondary" />
@@ -124,13 +124,13 @@
                 <Button
                     android:id="@+id/edFilterVideo"
                     style="@style/EdChip"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="4dp"
                     android:text="@string/ed_filter_video" />
 
                 <Button
                     android:id="@+id/edFilterAudio"
                     style="@style/EdChip"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="4dp"
                     android:text="@string/ed_filter_audio" />
             </LinearLayout>
 
@@ -311,14 +311,14 @@
                 android:id="@+id/edSetState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:textColor="@color/ed_text_muted"
                 android:textSize="11sp" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginVertical="14dp"
+                android:layout_marginVertical="16dp"
                 android:background="@color/ed_border" />
 
             <LinearLayout
@@ -337,7 +337,7 @@
                 <TextView
                     style="@style/EdSectionTitle"
                     android:layout_width="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="8dp"
                     android:text="@string/ed_ai_tools" />
             </LinearLayout>
 
