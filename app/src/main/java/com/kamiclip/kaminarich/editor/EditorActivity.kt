@@ -161,6 +161,8 @@ class EditorActivity : AppCompatActivity() {
     private lateinit var btnAddTrack: Button
 
     private lateinit var trackHeaders: LinearLayout
+    private lateinit var trackHeadersScroll: ScrollView
+    private var syncingHeaders = false
     private lateinit var timelineScrollH: HorizontalScrollView
     private lateinit var timelineScrollV: ScrollView
     private lateinit var timelineLanes: LinearLayout
@@ -298,8 +300,10 @@ class EditorActivity : AppCompatActivity() {
         zoomFit = findViewById(R.id.edZoomFit)
         btnAddTrack = findViewById(R.id.edBtnAddTrack)
         trackHeaders = findViewById(R.id.edTrackHeaders)
+        trackHeadersScroll = findViewById(R.id.edTrackHeadersScroll)
         timelineScrollH = findViewById(R.id.edTimelineScrollH)
         timelineScrollV = findViewById(R.id.edTimelineScrollV)
+        setupTimelineScrollSync()
         timelineLanes = findViewById(R.id.edTimelineLanes)
         timelineRuler = findViewById(R.id.edTimelineRuler)
         playheadLine = findViewById(R.id.edPlayheadLine)
@@ -646,8 +650,26 @@ class EditorActivity : AppCompatActivity() {
     private var subtitleTarget: MediaAsset? = null
     private var pendingCaptions = true
 
+    private fun setupTimelineScrollSync() {
+        timelineScrollV.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            if (syncingHeaders) return@setOnScrollChangeListener
+            syncingHeaders = true
+            trackHeadersScroll.scrollTo(0, scrollY)
+            syncingHeaders = false
+        }
+        trackHeadersScroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            if (syncingHeaders) return@setOnScrollChangeListener
+            syncingHeaders = true
+            timelineScrollV.scrollTo(0, scrollY)
+            syncingHeaders = false
+        }
+    }
+
     private fun setupToolbar() {
         findViewById<Button>(R.id.edBtnImport).setOnClickListener {
+            importPicker.launch(arrayOf("video/*", "audio/*"))
+        }
+        findViewById<Button>(R.id.edBtnImportTop).setOnClickListener {
             importPicker.launch(arrayOf("video/*", "audio/*"))
         }
         findViewById<View>(R.id.edBtnYoutube).setOnClickListener { showYoutubeDialog() }
