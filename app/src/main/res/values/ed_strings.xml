@@ -19,6 +19,7 @@
     <string name="ed_import_opt_local">From a local file</string>
     <string name="ed_import_opt_subtitle">Add subtitles</string>
     <string name="ed_autoclip_label">Auto Clip</string>
+    <string name="ed_autoclip_options">Auto Clip Options</string>
     <string name="ed_tgl_autocut">Auto cut</string>
     <string name="ed_tgl_silence">Remove silences</string>
     <string name="ed_tgl_captions">Auto captions</string>
@@ -33,6 +34,8 @@
     <string name="ed_media_empty">No media yet. Import a video or audio file to start.</string>
     <string name="ed_importing">Importing %1$s</string>
     <string name="ed_import_failed">Import failed: %1$s</string>
+    <string name="ed_status_importing">Adding media…</string>
+    <string name="ed_status_imported">Media added</string>
     <string name="ed_audio_source">Audio</string>
     <string name="ed_audio_hint">Imported audio files land here. Add one to an audio track from the list.</string>
     <string name="ed_import_audio">Import audio</string>
@@ -42,6 +45,10 @@
     <string name="ed_text_note">Text clips go on the text track and render burned into the video.</string>
     <string name="ed_properties_hint">Edit the selected clip</string>
     <string name="ed_ai_tools">AI tools</string>
+    <string name="ed_ai_menu">AI Menu</string>
+    <string name="ed_ai_analyze_desc">AI picks the best moments from the subtitles</string>
+    <string name="ed_ai_autocut_desc">Same analysis, cut straight onto the timeline</string>
+    <string name="ed_ai_silence_desc">Detect pauses with ffmpeg and cut them out</string>
     <string name="ed_ai_idle">Import a video first, then run the analyser.</string>
     <string name="ed_ai_analyse">Analyse full video</string>
     <string name="ed_ai_highlights">Find highlights</string>
