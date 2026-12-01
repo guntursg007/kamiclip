@@ -338,7 +338,7 @@
                     style="@style/EdSectionTitle"
                     android:layout_width="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="@string/ed_ai_tools" />
+                    android:text="@string/ed_ai_menu" />
             </LinearLayout>
 
             <TextView
@@ -357,11 +357,27 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/ed_ai_analyse" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/ed_ai_analyze_desc"
+                android:textColor="@color/ed_text_muted"
+                android:textSize="11sp" />
+
             <Button
                 android:id="@+id/edBtnAiAutoCut"
                 style="@style/EdBlockButton"
                 android:layout_marginTop="12dp"
                 android:text="@string/ed_ai_autocut" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/ed_ai_autocut_desc"
+                android:textColor="@color/ed_text_muted"
+                android:textSize="11sp" />
 
             <Button
                 android:id="@+id/edBtnAiSilence"
@@ -369,6 +385,19 @@
                 android:layout_width="match_parent"
                 android:layout_marginTop="12dp"
                 android:text="@string/ed_ai_silence" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/ed_ai_silence_desc"
+                android:textColor="@color/ed_text_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                style="@style/EdSectionTitle"
+                android:layout_marginTop="16dp"
+                android:text="@string/ed_autoclip_options" />
 
             <LinearLayout
                 android:layout_width="match_parent"
