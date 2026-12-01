@@ -33,7 +33,7 @@
             style="@style/EdTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackground"
             android:paddingVertical="8dp"
@@ -62,7 +62,7 @@
         <ImageButton
             android:id="@+id/edBtnRedo"
             style="@style/EdIconButton"
-            android:layout_marginStart="2dp"
+            android:layout_marginStart="4dp"
             android:contentDescription="@string/ed_redo"
             android:src="@drawable/ic_redo"
             android:tint="@color/ed_text_secondary" />
@@ -70,7 +70,7 @@
         <Button
             android:id="@+id/edBtnExport"
             style="@style/EdAccentButton"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="8dp"
             android:text="@string/ed_export" />
     </LinearLayout>
 
@@ -197,13 +197,13 @@
                 <TextView
                     android:id="@+id/edTimecode"
                     style="@style/EdTimecode"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="8dp"
                     android:text="00:00:00:00" />
 
                 <TextView
                     android:id="@+id/edDuration"
                     style="@style/EdTimecodeMuted"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="4dp"
                     android:text="/ 00:00:00:00" />
 
                 <Space
@@ -310,7 +310,7 @@
                         android:id="@+id/edToolAi"
                         style="@style/EdToolButton"
                         android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_ai_16"
+                        android:drawableStart="@drawable/ic_ai"
                         android:drawablePadding="6dp"
                         android:drawableTint="@color/ed_text_secondary"
                         android:text="@string/ed_tab_ai_short" />
@@ -504,7 +504,7 @@
             android:orientation="horizontal"
             android:paddingStart="16dp"
             android:paddingEnd="8dp"
-            android:paddingTop="6dp">
+            android:paddingTop="8dp">
 
             <LinearLayout
                 android:layout_width="0dp"
