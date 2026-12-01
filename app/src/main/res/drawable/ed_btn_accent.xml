@@ -4,7 +4,7 @@
         <shape><corners android:radius="8dp"/><solid android:color="@color/accent_pressed"/></shape>
     </item>
     <item android:state_focused="true">
-        <shape><corners android:radius="8dp"/><solid android:color="@color/accent"/><stroke android:width="2dp" android:color="#FFFFFF"/></shape>
+        <shape><corners android:radius="8dp"/><solid android:color="@color/accent"/><stroke android:width="2dp" android:color="@color/ink_deep"/></shape>
     </item>
     <item android:state_enabled="false">
         <shape><corners android:radius="8dp"/><solid android:color="@color/ed_panel2"/></shape>
