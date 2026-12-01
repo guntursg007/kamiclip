@@ -19,6 +19,10 @@
     <string name="ed_import_opt_local">From a local file</string>
     <string name="ed_import_opt_subtitle">Add subtitles</string>
     <string name="ed_autoclip_label">Auto Clip</string>
+    <string name="ed_tgl_autocut">Auto cut</string>
+    <string name="ed_tgl_silence">Remove silences</string>
+    <string name="ed_tgl_captions">Auto captions</string>
+    <string name="ed_run">Run</string>
     <string name="ed_import_youtube">Import from YouTube</string>
     <string name="ed_search_media">Search media</string>
     <string name="ed_filter_all">All</string>
