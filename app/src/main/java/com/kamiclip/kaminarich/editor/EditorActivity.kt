@@ -665,12 +665,43 @@ class EditorActivity : AppCompatActivity() {
         }
     }
 
+    /** Import entry point: YouTube link, local file, or subtitles. */
+    private fun showImportChooser() {
+        val items = arrayOf(
+            getString(R.string.ed_import_opt_youtube),
+            getString(R.string.ed_import_opt_local),
+            getString(R.string.ed_import_opt_subtitle)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.ed_import_media))
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> showYoutubeDialog()
+                    1 -> importPicker.launch(arrayOf("video/*", "audio/*"))
+                    2 -> showSubtitleDialog()
+                }
+            }
+            .show()
+    }
+
     private fun setupToolbar() {
         findViewById<Button>(R.id.edBtnImport).setOnClickListener {
-            importPicker.launch(arrayOf("video/*", "audio/*"))
+            showImportChooser()
         }
         findViewById<Button>(R.id.edBtnImportTop).setOnClickListener {
-            importPicker.launch(arrayOf("video/*", "audio/*"))
+            showImportChooser()
+        }
+        findViewById<Button>(R.id.edBtnAutoClipTop).setOnClickListener {
+            val hasVideo = project.assets.any {
+                it.kind == AssetKind.VIDEO || it.kind == AssetKind.IMAGE
+            }
+            if (!hasVideo) {
+                toast(getString(R.string.ed_ai_need_media))
+                showImportChooser()
+            } else {
+                openAiPanel()
+                findViewById<Button>(R.id.edBtnAiAutoCut).performClick()
+            }
         }
         findViewById<View>(R.id.edBtnYoutube).setOnClickListener { showYoutubeDialog() }
         findViewById<Button>(R.id.edBtnSubtitle).setOnClickListener { showSubtitleDialog() }
