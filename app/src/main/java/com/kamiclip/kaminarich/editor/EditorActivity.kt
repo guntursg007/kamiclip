@@ -598,7 +598,8 @@ class EditorActivity : AppCompatActivity() {
         tabs.forEachIndexed { j, b ->
             b.isSelected = index == j
             b.setTextColor(
-                if (index == j) Color.WHITE else getColor(R.color.ed_text_secondary)
+                if (index == j) getColor(R.color.ed_text_primary)
+                else getColor(R.color.ed_text_secondary)
             )
             panes[j].visibility = if (index == j) View.VISIBLE else View.GONE
         }
@@ -684,6 +685,97 @@ class EditorActivity : AppCompatActivity() {
             .show()
     }
 
+    /** One label + switch row for the Auto Clip popup. */
+    private fun autoClipToggleRow(
+        labelRes: Int,
+        checked: Boolean,
+        onChange: (Boolean) -> Unit
+    ): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+        }
+        row.addView(TextView(this).apply {
+            text = getString(labelRes)
+            setTextColor(getColor(R.color.ed_text_primary))
+            textSize = 14f
+            layoutParams = LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+            )
+        })
+        row.addView(android.widget.Switch(this).apply {
+            isChecked = checked
+            setOnCheckedChangeListener { _, on -> onChange(on) }
+        })
+        return row
+    }
+
+    /**
+     * Auto Clip popup: stays in the editor, no navigation. The toggles
+     * persist in Prefs and are shared with the AI pane switches.
+     */
+    private fun showAutoClipDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(0))
+            addView(
+                autoClipToggleRow(
+                    R.string.ed_tgl_autocut, Prefs.autoClipAutoCut(this@EditorActivity)
+                ) { Prefs.setAutoClipAutoCut(this@EditorActivity, it) }
+            )
+            addView(
+                autoClipToggleRow(
+                    R.string.ed_tgl_silence, Prefs.autoClipSilence(this@EditorActivity)
+                ) { Prefs.setAutoClipSilence(this@EditorActivity, it) }
+            )
+            addView(
+                autoClipToggleRow(
+                    R.string.ed_tgl_captions, Prefs.autoClipCaptions(this@EditorActivity)
+                ) { Prefs.setAutoClipCaptions(this@EditorActivity, it) }
+            )
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.ed_autoclip_label))
+            .setView(layout)
+            .setPositiveButton(getString(R.string.ed_run)) { _, _ -> runAutoClip() }
+            .setNegativeButton(getString(R.string.ed_cancel), null)
+            .show()
+    }
+
+    /**
+     * Runs analysis with the popup's auto-cut toggle, then — only when the
+     * analysis succeeded — chains captions and silence removal per toggles.
+     */
+    private fun runAutoClip() {
+        openAiPanel()
+        aiAnalyse(autoCut = Prefs.autoClipAutoCut(this))
+        val job = aiJob ?: return
+        val silenceOn = Prefs.autoClipSilence(this)
+        val captionsOn = Prefs.autoClipCaptions(this)
+        if (!silenceOn && !captionsOn) return
+        lifecycleScope.launch {
+            job.join()
+            if (!aiLastRunOk) return@launch
+            if (captionsOn) {
+                val asset = project.assets.firstOrNull {
+                    it.kind == AssetKind.VIDEO || it.kind == AssetKind.IMAGE
+                }
+                if (asset != null) {
+                    val transcript = EditorBridge.transcriptOf(
+                        this@EditorActivity, asset
+                    )
+                    if (transcript.isNotBlank()) {
+                        addCaptionsToTimeline(
+                            asset, EditorBridge.cuesFromTranscript(transcript)
+                        )
+                    }
+                }
+            }
+            if (silenceOn) buangJeda()
+        }
+    }
+
     private fun setupToolbar() {
         findViewById<Button>(R.id.edBtnImport).setOnClickListener {
             showImportChooser()
@@ -699,8 +791,7 @@ class EditorActivity : AppCompatActivity() {
                 toast(getString(R.string.ed_ai_need_media))
                 showImportChooser()
             } else {
-                openAiPanel()
-                findViewById<Button>(R.id.edBtnAiAutoCut).performClick()
+                showAutoClipDialog()
             }
         }
         findViewById<View>(R.id.edBtnYoutube).setOnClickListener { showYoutubeDialog() }
@@ -1779,6 +1870,21 @@ class EditorActivity : AppCompatActivity() {
         btnAnalyze.setOnClickListener { aiAnalyse(autoCut = false) }
         btnAutoCut.setOnClickListener { aiAnalyse(autoCut = true) }
         btnSilence.setOnClickListener { buangJeda() }
+        val swAutoCut = findViewById<android.widget.Switch>(R.id.edSwAutoCut)
+        val swSilence = findViewById<android.widget.Switch>(R.id.edSwSilence)
+        val swCaptions = findViewById<android.widget.Switch>(R.id.edSwCaptions)
+        swAutoCut.isChecked = Prefs.autoClipAutoCut(this)
+        swSilence.isChecked = Prefs.autoClipSilence(this)
+        swCaptions.isChecked = Prefs.autoClipCaptions(this)
+        swAutoCut.setOnCheckedChangeListener { _, on ->
+            Prefs.setAutoClipAutoCut(this, on)
+        }
+        swSilence.setOnCheckedChangeListener { _, on ->
+            Prefs.setAutoClipSilence(this, on)
+        }
+        swCaptions.setOnCheckedChangeListener { _, on ->
+            Prefs.setAutoClipCaptions(this, on)
+        }
         setupAiSettings()
     }
 
@@ -1997,7 +2103,11 @@ class EditorActivity : AppCompatActivity() {
 
     private var aiJob: Job? = null
 
+    /** True only when the latest aiAnalyse run finished without an error. */
+    private var aiLastRunOk = false
+
     private fun aiAnalyse(autoCut: Boolean) {
+        aiLastRunOk = false
         val asset = pickVideoAsset() ?: return
         if (aiJob != null && aiJob?.isActive == true) return
         aiState.text = getString(R.string.ed_ai_running)
@@ -2015,6 +2125,7 @@ class EditorActivity : AppCompatActivity() {
                 val suggestions = EditorBridge.suggestionsFrom(clips, asset, project.fps)
                 project = project.copy(suggestions = suggestions)
                 renderSuggestions()
+                aiLastRunOk = true
                 aiState.text = getString(R.string.ed_ai_done, suggestions.size)
                 if (suggestions.isEmpty()) aiState.text = getString(R.string.ed_ai_empty)
             } catch (e: Exception) {
