@@ -256,6 +256,15 @@
                         android:text="@string/ed_import_media" />
 
                     <Button
+                        android:id="@+id/edBtnAutoClipTop"
+                        style="@style/EdToolButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableStart="@drawable/ic_ai"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_autoclip_label" />
+
+                    <Button
                         android:id="@+id/edBtnProperties"
                         style="@style/EdToolButton"
                         android:drawableStart="@drawable/ic_edit"
