@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Short screens (landscape phones): trim the fixed bars so the
+         preview keeps its share of the height. The layout structure
+         still follows width breakpoints, never orientation. -->
+    <dimen name="ed_bar_height">48dp</dimen>
+    <dimen name="ed_transport_height">48dp</dimen>
+    <dimen name="ed_toolbar_height">44dp</dimen>
+</resources>
