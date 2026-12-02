@@ -155,11 +155,7 @@
                 android:id="@+id/edPreviewFrame"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginTop="12dp"
-                android:layout_weight="1"
-                android:background="@drawable/ed_preview_frame"
-                android:padding="8dp">
+                android:layout_weight="1">
 
                 <com.kamiclip.kaminarich.editor.AspectFrameLayout
                     android:id="@+id/edPreviewStage"
@@ -246,7 +242,7 @@
 
                 <Spinner
                     android:id="@+id/edSpeedSpinner"
-                    style="@style/EdFieldSpinner"
+                    style="@style/EdSpeedSpinner"
                     android:layout_width="wrap_content"
                     android:layout_height="36dp" />
 
@@ -264,169 +260,6 @@
                 android:layout_height="1dp"
                 android:background="@color/ed_border" />
 
-            <!-- Tool strip: one toolbar for all editor tools -->
-            <HorizontalScrollView
-                android:id="@+id/edToolStrip"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
-                android:layout_marginRight="10dp"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/ed_strip_bar"
-                android:overScrollMode="never"
-                android:padding="6dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="@dimen/ed_toolbar_height"
-                    android:background="@color/ed_panel"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="8dp">
-
-                    <Button
-                        android:id="@+id/edBtnImportTop"
-                        style="@style/EdAccentButton"
-                        android:drawableStart="@drawable/ic_add"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/accent_ink"
-                        android:text="@string/ed_import_media" />
-
-                    <Button
-                        android:id="@+id/edBtnAutoClipTop"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_ai"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_autoclip_label" />
-
-                    <Button
-                        android:id="@+id/edBtnProperties"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_edit"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_properties"
-                        android:visibility="gone" />
-
-                    <Button
-                        android:id="@+id/edToolSelect"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_check"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_tool_select" />
-
-                    <Button
-                        android:id="@+id/edToolSplit"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:text="@string/ed_tool_split" />
-
-                    <Button
-                        android:id="@+id/edToolDelete"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_delete"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_tool_delete" />
-
-                    <Button
-                        android:id="@+id/edToolDuplicate"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_duplicate"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_tool_duplicate" />
-
-                    <Button
-                        android:id="@+id/edToolSnap"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_snap"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_tool_snap" />
-
-                    <Button
-                        android:id="@+id/edToolRipple"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_ripple"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_tool_ripple" />
-
-                    <Button
-                        android:id="@+id/edToolAi"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_ai"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_tab_ai_short" />
-
-                    <Space
-                        android:layout_width="@dimen/ed_space_lg"
-                        android:layout_height="1dp" />
-
-                    <ImageButton
-                        android:id="@+id/edZoomOut"
-                        style="@style/EdIconButton"
-                        android:contentDescription="@string/ed_zoom_out"
-                        android:src="@drawable/ic_zoom_out"
-                        android:tint="@color/ed_text_secondary" />
-
-                    <SeekBar
-                        android:id="@+id/edZoomSlider"
-                        android:layout_width="@dimen/ed_zoom_width"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp" />
-
-                    <ImageButton
-                        android:id="@+id/edZoomIn"
-                        style="@style/EdIconButton"
-                        android:contentDescription="@string/ed_zoom_in"
-                        android:src="@drawable/ic_zoom_in"
-                        android:tint="@color/ed_text_secondary" />
-
-                    <Button
-                        android:id="@+id/edZoomFit"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:text="@string/ed_zoom_fit" />
-
-                    <Button
-                        android:id="@+id/edBtnAddTrack"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_add"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_track_new" />
-
-                    <!-- Compact only: opens the media/tools sheet -->
-                    <Button
-                        android:id="@+id/edBtnMediaSheet"
-                        style="@style/EdToolButton"
-                        android:layout_marginStart="4dp"
-                        android:drawableStart="@drawable/ic_media"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/ed_text_secondary"
-                        android:text="@string/ed_tab_media" />
-                </LinearLayout>
-            </HorizontalScrollView>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/ed_border" />
 
             <!-- Timeline -->
             <LinearLayout
@@ -498,6 +331,168 @@
                     </HorizontalScrollView>
                 </ScrollView>
             </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_border" />
+
+            <!-- Tool strip: one toolbar for all editor tools -->
+            <HorizontalScrollView
+                android:id="@+id/edToolStrip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:overScrollMode="never"
+                android:padding="2dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/ed_toolbar_height"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp">
+
+                    <Button
+                        android:id="@+id/edBtnImportTop"
+                        style="@style/EdToolBarButton"
+                        android:drawableTop="@drawable/ic_add"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_import_media" />
+
+                    <Button
+                        android:id="@+id/edBtnAutoClipTop"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_ai"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_autoclip_label" />
+
+                    <Button
+                        android:id="@+id/edBtnProperties"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_edit"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_properties"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/edToolSelect"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_check"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tool_select" />
+
+                    <Button
+                        android:id="@+id/edToolSplit"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_clip"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tool_split" />
+
+                    <Button
+                        android:id="@+id/edToolDelete"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_delete"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tool_delete" />
+
+                    <Button
+                        android:id="@+id/edToolDuplicate"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_duplicate"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tool_duplicate" />
+
+                    <Button
+                        android:id="@+id/edToolSnap"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_snap"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tool_snap" />
+
+                    <Button
+                        android:id="@+id/edToolRipple"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_ripple"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tool_ripple" />
+
+                    <Button
+                        android:id="@+id/edToolAi"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_ai"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tab_ai_short" />
+
+                    <Space
+                        android:layout_width="@dimen/ed_space_lg"
+                        android:layout_height="1dp" />
+
+                    <ImageButton
+                        android:id="@+id/edZoomOut"
+                        style="@style/EdIconButton"
+                        android:contentDescription="@string/ed_zoom_out"
+                        android:src="@drawable/ic_zoom_out"
+                        android:tint="@color/ed_text_secondary" />
+
+                    <SeekBar
+                        android:id="@+id/edZoomSlider"
+                        android:layout_width="@dimen/ed_zoom_width"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="4dp" />
+
+                    <ImageButton
+                        android:id="@+id/edZoomIn"
+                        style="@style/EdIconButton"
+                        android:contentDescription="@string/ed_zoom_in"
+                        android:src="@drawable/ic_zoom_in"
+                        android:tint="@color/ed_text_secondary" />
+
+                    <Button
+                        android:id="@+id/edZoomFit"
+                        style="@style/EdToolButton"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/ed_zoom_fit" />
+
+                    <Button
+                        android:id="@+id/edBtnAddTrack"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_add"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_track_new" />
+
+                    <!-- Compact only: opens the media/tools sheet -->
+                    <Button
+                        android:id="@+id/edBtnMediaSheet"
+                        style="@style/EdToolBarButton"
+                        android:layout_marginStart="4dp"
+                        android:drawableTop="@drawable/ic_media"
+                        android:drawablePadding="2dp"
+                        android:drawableTint="@color/ed_text_secondary"
+                        android:text="@string/ed_tab_media" />
+                </LinearLayout>
+            </HorizontalScrollView>
         </LinearLayout>
 
         <!-- Inspector. Hidden below 600dp and shown in the sheet there. -->
