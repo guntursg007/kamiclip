@@ -80,7 +80,7 @@
          strip of text, not by hue. -->
     <color name="ed_clip_video">#232323</color>
     <color name="ed_clip_video_stroke">#4A4A4A</color>
-    <color name="ed_clip_audio">#1A1A1A</color>
+    <color name="ed_clip_audio">#242424</color>
     <color name="ed_clip_audio_stroke">#3A3A3A</color>
     <color name="ed_clip_text">#202020</color>
     <color name="ed_clip_text_stroke">#404040</color>
