@@ -203,6 +203,8 @@
                 <ImageButton
                     android:id="@+id/edBtnPlay"
                     style="@style/EdIconButton"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:contentDescription="@string/ed_play_d"
                     android:src="@drawable/ic_play"
                     android:tint="@color/ed_text_primary" />
@@ -210,7 +212,9 @@
                 <ImageButton
                     android:id="@+id/edBtnPrevFrame"
                     style="@style/EdIconButton"
-                    android:layout_marginStart="4dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@string/ed_prev_frame_d"
                     android:src="@drawable/ic_prev_frame"
                     android:tint="@color/ed_text_secondary" />
@@ -218,7 +222,9 @@
                 <ImageButton
                     android:id="@+id/edBtnNextFrame"
                     style="@style/EdIconButton"
-                    android:layout_marginStart="4dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@string/ed_next_frame_d"
                     android:src="@drawable/ic_next_frame"
                     android:tint="@color/ed_text_secondary" />
@@ -226,14 +232,18 @@
                 <TextView
                     android:id="@+id/edTimecode"
                     style="@style/EdTimecode"
-                    android:layout_marginStart="8dp"
-                    android:text="00:00:00:00" />
+                    android:layout_marginStart="6dp"
+                    android:text="00:00:00:00"
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/edDuration"
                     style="@style/EdTimecodeMuted"
                     android:layout_marginStart="4dp"
-                    android:text="/ 00:00:00:00" />
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="/ 00:00:00:00"
+                    android:textSize="11sp" />
 
                 <Space
                     android:layout_width="0dp"
@@ -249,7 +259,9 @@
                 <ImageButton
                     android:id="@+id/edBtnFullscreen"
                     style="@style/EdIconButton"
-                    android:layout_marginStart="8dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
                     android:contentDescription="@string/ed_fullscreen"
                     android:src="@drawable/ic_fullscreen"
                     android:tint="@color/ed_text_secondary" />
@@ -288,6 +300,7 @@
                     android:id="@+id/edTimelineScrollV"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:fillViewport="true"
                     android:scrollbars="none">
 
@@ -342,8 +355,8 @@
                 android:id="@+id/edToolStrip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipToPadding="false"
                 android:overScrollMode="never"
-                android:padding="2dp"
                 android:scrollbars="none">
 
                 <LinearLayout
