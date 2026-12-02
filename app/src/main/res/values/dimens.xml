@@ -3,10 +3,10 @@
     <dimen name="ed_bar_height">56dp</dimen>
     <dimen name="ed_ruler_height">24dp</dimen>
     <dimen name="ed_transport_height">56dp</dimen>
-    <dimen name="ed_toolbar_height">48dp</dimen>
+    <dimen name="ed_toolbar_height">56dp</dimen>
     <dimen name="ed_rail_width">0dp</dimen>
     <dimen name="ed_inspector_width">0dp</dimen>
-    <dimen name="ed_track_header_width">104dp</dimen>
+    <dimen name="ed_track_header_width">88dp</dimen>
     <dimen name="ed_zoom_width">96dp</dimen>
     <dimen name="ed_sheet_max_height">420dp</dimen>
     <dimen name="ed_space_lg">8dp</dimen>
