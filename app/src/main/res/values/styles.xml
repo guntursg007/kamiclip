@@ -280,9 +280,11 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minWidth">56dp</item>
-        <item name="android:minHeight">52dp</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
         <item name="android:paddingHorizontal">6dp</item>
-        <item name="android:paddingVertical">4dp</item>
+        <item name="android:paddingVertical">6dp</item>
         <item name="android:background">@drawable/ed_btn</item>
         <item name="android:textColor">@color/ed_text_secondary</item>
         <item name="android:textSize">11sp</item>
