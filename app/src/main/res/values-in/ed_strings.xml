@@ -7,7 +7,7 @@
     <string name="ed_redo">Redo</string>
     <string name="ed_clipper_confirm_title">Buka Clipper?</string>
     <string name="ed_clipper_confirm_msg">Proyek tersimpan otomatis.</string>
-    <string name="ed_clippers">Clippers</string>
+    <string name="ed_clippers">Menu AI</string>
     <string name="ed_export">Ekspor</string>
     <string name="ed_tab_media">Media</string>
     <string name="ed_tab_audio">Audio</string>
@@ -54,7 +54,7 @@
     <string name="ed_ai_autocut">Potong suara mati</string>
     <string name="ed_ai_suggestions">Saran AI</string>
     <string name="ed_ai_need_media">Impor dulu video ke media bin.</string>
-    <string name="ed_ai_need_key">Atur API key di tab Clippers dulu.</string>
+    <string name="ed_ai_need_key">Atur API key di pengaturan AI di editor ini dulu.</string>
     <string name="ed_ai_running">Menganalisis</string>
     <string name="ed_ai_done">%1$d saran siap</string>
     <string name="ed_ai_empty">Tidak ada saran yang kembali.</string>
