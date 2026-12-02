@@ -465,6 +465,7 @@ class EditorActivity : AppCompatActivity() {
                     if (src != null && project.assets.none { it.path == src.file }) {
                         val asset = EditorBridge.assetFrom(this@EditorActivity, src)
                         project = project.copy(assets = project.assets + asset)
+                        val downloadedAsset = asset
                         if (s.transcript.isNotBlank()) {
                             // Keep the fetched subtitles with the asset, so
                             // analysis and captions survive an app restart.
@@ -476,6 +477,13 @@ class EditorActivity : AppCompatActivity() {
                             }
                         }
                         renderMediaBin()
+                        // A finished download lands on the timeline too,
+                        // same as a local import (see importUri).
+                        if (downloadedAsset.kind == AssetKind.VIDEO ||
+                            downloadedAsset.kind == AssetKind.IMAGE
+                        ) {
+                            addToTimeline(downloadedAsset)
+                        }
                     }
                 }
             }
@@ -903,6 +911,13 @@ class EditorActivity : AppCompatActivity() {
                 renderMediaBin()
                 autosave()
                 showStatusDone(getString(R.string.ed_status_imported))
+                // Importing a video/image drops it straight onto the
+                // timeline (and into the preview), like TikTok/CapCut:
+                // landing only in the media bin read as "imported but
+                // nowhere to be seen" on device.
+                if (info.kind == AssetKind.VIDEO || info.kind == AssetKind.IMAGE) {
+                    addToTimeline(asset)
+                }
             } catch (e: Exception) {
                 val msg = getString(R.string.ed_import_failed, e.message ?: "")
                 toast(msg)
@@ -1072,6 +1087,9 @@ class EditorActivity : AppCompatActivity() {
     private fun previewClip(clip: Clip) {
         val asset = project.asset(clip.assetId) ?: return
         if (asset.width > 0 && asset.height > 0) {
+            // Both stages follow the media aspect: the outer stage used to
+            // stay at the project aspect, letterboxing the real frame.
+            previewStage.aspectRatio = asset.width.toFloat() / asset.height
             previewVideo.aspectRatio = asset.width.toFloat() / asset.height
         }
         val f = File(asset.path)
@@ -1211,9 +1229,10 @@ class EditorActivity : AppCompatActivity() {
         val fps = project.fps.coerceAtLeast(1)
         val frame = (preview.currentPosition * fps / 1000L)
         timecode.text = Frames.timecode(frame, fps)
-        val total = Frames.timecode(
-            Frames.roundFrame(preview.duration.toDouble() / 1000.0, fps), fps
-        )
+        // Total always comes from the timeline, never from the VideoView:
+        // preview.duration is -1 until a clip is prepared, which used to
+        // clobber the correct timeline total back to 00:00:00:00.
+        val total = Frames.timecode(project.timeline.contentEndFrame(), fps)
         durationLabel.text = "/ $total"
     }
 
@@ -1475,6 +1494,41 @@ class EditorActivity : AppCompatActivity() {
             ).apply { marginStart = x }
             background = ContextCompat.getDrawable(context, bg)
             setPadding(dp(4), dp(2), dp(4), dp(2))
+            val clipAsset = project.asset(clip.assetId)
+            val hasStrip = !isAudio && clipAsset != null &&
+                (clipAsset.kind == AssetKind.VIDEO || clipAsset.kind == AssetKind.IMAGE)
+            if (hasStrip) {
+                // Filmstrip: three frames across the clip, TikTok-style, so
+                // a video clip reads as images, not an empty dark block.
+                val stripRow = LinearLayout(this@EditorActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(30)
+                    )
+                }
+                val fractions = listOf(0.15, 0.5, 0.85)
+                val thumbs = fractions.map {
+                    ImageView(this@EditorActivity).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
+                            marginEnd = dp(1)
+                        }
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        setBackgroundColor(getColor(R.color.ed_panel2))
+                    }.also { stripRow.addView(it) }
+                }
+                addView(stripRow)
+                val durSec = Frames.toSeconds(clip.durationFrames, project.fps)
+                thumbs.forEachIndexed { i, iv ->
+                    lifecycleScope.launch {
+                        val path = runCatching {
+                            MediaLibrary.frameGrab(
+                                this@EditorActivity, clipAsset, durSec * fractions[i], 160, 100
+                            )
+                        }.getOrNull()
+                        if (path != null) iv.setImageURI(Uri.fromFile(File(path)))
+                    }
+                }
+            }
             addView(TextView(this@EditorActivity).apply {
                 text = clip.name.ifBlank { clip.aiTitle.ifBlank { getString(R.string.ed_clip_default) } }
                 setTextColor(getColor(R.color.ed_clip_ink))
@@ -1482,12 +1536,14 @@ class EditorActivity : AppCompatActivity() {
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
             })
-            addView(TextView(this@EditorActivity).apply {
-                text = Frames.timecode(clip.durationFrames, project.fps)
-                setTextColor(getColor(R.color.ed_clip_meta))
-                textSize = 11f
-                typeface = android.graphics.Typeface.MONOSPACE
-            })
+            if (!hasStrip) {
+                addView(TextView(this@EditorActivity).apply {
+                    text = Frames.timecode(clip.durationFrames, project.fps)
+                    setTextColor(getColor(R.color.ed_clip_meta))
+                    textSize = 11f
+                    typeface = android.graphics.Typeface.MONOSPACE
+                })
+            }
             if (clip.aiGenerated) {
                 addView(TextView(this@EditorActivity).apply {
                     text = getString(R.string.ed_ai_tag)
