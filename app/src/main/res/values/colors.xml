@@ -8,13 +8,13 @@
          ============================================================ -->
 
     <!-- Ink neutral ramp (dark) -->
-    <color name="ink_deep">#08060E</color>
-    <color name="ink_bg">#0D0A14</color>
-    <color name="ink_surface">#150F1F</color>
-    <color name="ink_raised">#1D1529</color>
-    <color name="ink_raised2">#271C38</color>
-    <color name="ink_hairline">#251A36</color>
-    <color name="ink_line">#4A3566</color>
+    <color name="ink_deep">#000000</color>
+    <color name="ink_bg">#000000</color>
+    <color name="ink_surface">#121212</color>
+    <color name="ink_raised">#1A1A1A</color>
+    <color name="ink_raised2">#232323</color>
+    <color name="ink_hairline">#232323</color>
+    <color name="ink_line">#3A3A3A</color>
 
     <!-- Legacy surface aliases (activity_main + editor use these names) -->
     <color name="bg">@color/ink_bg</color>
@@ -25,14 +25,14 @@
     <color name="divider">@color/ink_hairline</color>
 
     <!-- Text roles: primary, secondary, muted -->
-    <color name="text">#F3EFF7</color>
-    <color name="muted">#AFA5BE</color>
-    <color name="muted_dim">#7F7394</color>
+    <color name="text">#FFFFFF</color>
+    <color name="muted">#9A9A9A</color>
+    <color name="muted_dim">#6E6E6E</color>
 
     <!-- One accent: cobalt. Used for selection + primary action only. -->
-    <color name="accent">#FF4D6D</color>
-    <color name="accent_pressed">#DE3557</color>
-    <color name="accent_ink">#21060D</color>
+    <color name="accent">#25F4EE</color>
+    <color name="accent_pressed">#1BD8D1</color>
+    <color name="accent_ink">#00201E</color>
 
     <!-- Legacy accent aliases -->
     <color name="accent_dark">@color/accent_pressed</color>
@@ -78,16 +78,16 @@
 
     <!-- Timeline clips: one neutral material. Kind is told by a thin
          strip of text, not by hue. -->
-    <color name="ed_clip_video">#251B40</color>
-    <color name="ed_clip_video_stroke">#3D2C63</color>
-    <color name="ed_clip_audio">#0E2A23</color>
-    <color name="ed_clip_audio_stroke">#1F4A3D</color>
-    <color name="ed_clip_text">#2E2110</color>
-    <color name="ed_clip_text_stroke">#4D3817</color>
-    <color name="ed_clip_ink">#E6DFF2</color>
-    <color name="ed_clip_meta">#9488AB</color>
+    <color name="ed_clip_video">#232323</color>
+    <color name="ed_clip_video_stroke">#4A4A4A</color>
+    <color name="ed_clip_audio">#1A1A1A</color>
+    <color name="ed_clip_audio_stroke">#3A3A3A</color>
+    <color name="ed_clip_text">#202020</color>
+    <color name="ed_clip_text_stroke">#404040</color>
+    <color name="ed_clip_ink">#FFFFFF</color>
+    <color name="ed_clip_meta">#9A9A9A</color>
 
-    <color name="ed_playhead">@color/accent</color>
+    <color name="ed_playhead">#FFFFFF</color>
     <color name="ed_ruler_text">@color/muted_dim</color>
     <color name="ed_grid_line">@color/ink_hairline</color>
     <color name="ed_scrim">#B3000000</color>
