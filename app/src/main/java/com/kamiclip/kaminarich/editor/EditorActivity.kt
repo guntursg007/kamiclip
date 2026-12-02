@@ -1049,7 +1049,7 @@ class EditorActivity : AppCompatActivity() {
             durationFrames = sourceFrames.coerceAtLeast(EditEngine.MIN_CLIP_FRAMES),
             sourceInFrame = 0L,
             name = a.displayName,
-            color = if (isAudio) "#16211D" else "#1B2231"
+            color = if (isAudio) "#1A1A1A" else "#232323"
         )
         val placed = EditEngine.place(project.timeline, clip) ?: run {
             toast(getString(R.string.ed_locked))
@@ -2146,7 +2146,10 @@ class EditorActivity : AppCompatActivity() {
             return null
         }
         if (Prefs.apiKey(this).isBlank() || Prefs.model(this).isBlank()) {
+            // No separate Clippers tab exists anymore: the AI settings live
+            // in this editor's AI pane, so take the user straight there.
             toast(getString(R.string.ed_ai_need_key))
+            openAiPanel()
             return null
         }
         return video
@@ -2279,7 +2282,7 @@ class EditorActivity : AppCompatActivity() {
             durationFrames = s.durationFrames,
             sourceInFrame = s.startFrame,
             name = s.title,
-            color = "#1B2231",
+            color = "#232323",
             aiGenerated = true,
             aiTitle = s.title,
             aiReason = s.reason
