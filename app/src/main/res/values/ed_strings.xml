@@ -7,7 +7,7 @@
     <string name="ed_redo">Redo</string>
     <string name="ed_clipper_confirm_title">Open Clipper?</string>
     <string name="ed_clipper_confirm_msg">Your project is saved automatically.</string>
-    <string name="ed_clippers">Clippers</string>
+    <string name="ed_clippers">Menu AI</string>
     <string name="ed_export">Export</string>
     <string name="ed_tab_media">Media</string>
     <string name="ed_tab_audio">Audio</string>
@@ -55,7 +55,7 @@
     <string name="ed_ai_autocut">Auto-cut dead air</string>
     <string name="ed_ai_suggestions">AI suggestions</string>
     <string name="ed_ai_need_media">Import a video into the media bin first.</string>
-    <string name="ed_ai_need_key">Set your AI key in the AI settings above first.</string>
+    <string name="ed_ai_need_key">Set your AI key in this editor AI settings first.</string>
     <string name="ed_set_title">AI settings</string>
     <string name="ed_ai_running">Analysing</string>
     <string name="ed_ai_done">%1$d suggestions ready</string>
