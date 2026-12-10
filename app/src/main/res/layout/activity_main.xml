@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="18dp"
         android:paddingTop="20dp"
         android:paddingBottom="32dp">
         <!-- Header -->
@@ -20,41 +20,71 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-            <ImageView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_logo" />
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/logo_tile">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_logo" />
+            </FrameLayout>
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textColor="@color/text"
+                android:textSize="24sp"
+                android:fontFamily="sans-serif-medium" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="@string/app_name"
-                android:textColor="@color/text"
-                android:textSize="21sp"
-                android:textStyle="bold" />
+                android:background="@drawable/version_chip"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="@string/version_label"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
         </LinearLayout>
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="18dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="20dp"
             android:lineSpacingExtra="2dp"
             android:text="@string/subtitle"
             android:textColor="@color/muted"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
         <!-- 1 AI config -->
         <LinearLayout
+            android:id="@+id/cardAi"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="14dp"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                style="@style/CardTitle"
-                android:text="@string/card1" />
+            android:padding="18dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/StepBadge"
+                    android:text="1" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/card1" />
+            </LinearLayout>
             <TextView
                 style="@style/FieldLabel"
                 android:text="@string/label_base" />
@@ -101,15 +131,29 @@
 
         <!-- 2 URL -->
         <LinearLayout
+            android:id="@+id/cardSource"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="14dp"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                style="@style/CardTitle"
-                android:text="@string/card2" />
+            android:padding="18dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/StepBadge"
+                    android:text="2" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/card2" />
+            </LinearLayout>
             <EditText
                 android:id="@+id/editUrl"
                 style="@style/FieldInput"
@@ -177,15 +221,29 @@
 
         <!-- 3 Analyze -->
         <LinearLayout
+            android:id="@+id/cardAnalyze"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="14dp"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                style="@style/CardTitle"
-                android:text="@string/card3" />
+            android:padding="18dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/StepBadge"
+                    android:text="3" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/card3" />
+            </LinearLayout>
             <TextView
                 style="@style/FieldLabel"
                 android:text="@string/label_count" />
@@ -207,6 +265,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:buttonTint="@color/accent"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:checked="true"
                 android:text="@string/check_qc"
                 android:textColor="@color/muted"
@@ -216,6 +276,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:buttonTint="@color/accent"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/check_strict"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
@@ -231,6 +293,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:buttonTint="@color/accent"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/check_auto_cut"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
@@ -256,15 +320,29 @@
 
         <!-- 4 Render -->
         <LinearLayout
+            android:id="@+id/cardRender"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="14dp"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                style="@style/CardTitle"
-                android:text="@string/card4" />
+            android:padding="18dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/StepBadge"
+                    android:text="4" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/card4" />
+            </LinearLayout>
             <TextView
                 style="@style/FieldLabel"
                 android:text="@string/label_layout" />
@@ -360,6 +438,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:buttonTint="@color/accent"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                         android:checked="true"
                         android:textColor="@color/text"
                         android:textSize="13sp" />
@@ -368,6 +448,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:buttonTint="@color/accent"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                         android:textColor="@color/text"
                         android:textSize="13sp" />
                 </RadioGroup>
@@ -384,14 +466,27 @@
             android:id="@+id/resultCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="14dp"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
             android:padding="16dp"
             android:visibility="gone">
-            <TextView
-                style="@style/CardTitle"
-                android:text="@string/card_result" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/StepBadge"
+                    android:text="5" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/card_result" />
+            </LinearLayout>
             <TextView
                 android:id="@+id/resultMeta"
                 android:layout_width="match_parent"
@@ -452,14 +547,28 @@
 
         <!-- 6 Progress -->
         <LinearLayout
+            android:id="@+id/cardProgress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                style="@style/CardTitle"
-                android:text="@string/card5" />
+            android:padding="18dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/StepBadge"
+                    android:text="6" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/card5" />
+            </LinearLayout>
             <TextView
                 android:id="@+id/stage"
                 android:layout_width="match_parent"
@@ -471,7 +580,7 @@
                 android:id="@+id/progress"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="4dp"
+                android:layout_height="6dp"
                 android:layout_marginTop="10dp"
                 android:max="100"
                 android:progress="0"
