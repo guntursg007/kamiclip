@@ -207,8 +207,26 @@ class MainActivity : AppCompatActivity() {
             JobBus.setChoice(DurationAdvice.Choice.SUGGESTED)
         }
         updateLayoutPreview(0)
+        animateCardsIn()
         observeJob()
         handleShareIntent(intent)
+    }
+
+    /** One quiet entrance: cards rise 14dp and fade, staggered 45ms. */
+    private fun animateCardsIn() {
+        val ids = intArrayOf(
+            R.id.cardAi, R.id.cardSource, R.id.cardAnalyze,
+            R.id.cardRender, R.id.cardProgress
+        )
+        ids.forEachIndexed { i, id ->
+            val v = findViewById<View>(id) ?: return@forEachIndexed
+            v.alpha = 0f
+            v.translationY = 14f * resources.displayMetrics.density
+            v.animate().alpha(1f).translationY(0f)
+                .setStartDelay(i * 45L).setDuration(320)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+        }
     }
 
     override fun onResume() {
@@ -574,6 +592,8 @@ class MainActivity : AppCompatActivity() {
      */
     private fun showResult(file: ClipFile, clipCount: Int) {
         resultCard.visibility = View.VISIBLE
+        resultCard.alpha = 0f
+        resultCard.animate().alpha(1f).setDuration(280).start()
         val mb = file.sizeBytes / (1024.0 * 1024.0)
         resultMeta.text = getString(R.string.result_meta, clipCount, mb, file.name)
         playInPreview(file)
