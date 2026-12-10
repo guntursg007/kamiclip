@@ -36,7 +36,7 @@
     <string name="label_key">API Key</string>
     <string name="endpoint_hint">Endpoint OpenAI-compatible, model vision.</string>
     <string name="default_target">60</string>
-    <string name="version_label">v3.5</string>
+    <string name="version_label">v3.6</string>
     <string name="label_model">Model vision</string>
     <string name="label_count">Jumlah klip maks</string>
     <string name="label_target">Total durasi maks (detik)</string>
@@ -217,7 +217,7 @@
     <string name="check_strict">Mode ketat: jumlah klip harus pas</string>
     <string name="strict_hint">Kalau bahan tidak cukup, log bilang kurangnya berapa. Klip tidak dikarang.</string>
     <string name="check_auto_cut">Buang jeda: sisakan bagian bicara</string>
-    <string name="auto_cut_hint">Dipotong di jeda audio terukur. Hasil tanpa ruang kosong.</string>
+    <string name="auto_cut_hint">Saat render, file tambahan tanpa jeda dibuat dan tampil di Hasil.</string>
     <string name="advice_title">Saran durasi dari AI</string>
     <string name="advice_text">Kamu minta %1$d dtk. Dari klip yang ditemukan, AI menyarankan %2$d dtk.</string>
     <string name="advice_reason">Alasan: %1$s</string>
@@ -238,4 +238,9 @@
     <string name="log_render_budget">Render %1$d klip, %2$s dtk, dalam batas %3$d dtk</string>
     <string name="prompt_audit">Kamu mengaudit rencana klip sebelum dirender.\nUser minta: total %1$d detik, jumlah klip %2$s.\nAnalisis menghasilkan: %3$d klip, total %4$s detik.\nKlip:\n%5$s\nTugas: putuskan apakah batas durasi user cocok dengan materi ini.\n- Kalau klip kuat dan batasnya realistis, pertahankan.\n- Kalau materi tipis, sarankan total LEBIH PENDEK. Jangan memanjangkan klip hanya untuk memenuhi batas.\n- Kalau materi kaya dan klip terpotong pendek, sarankan total LEBIH PANJANG.\n- Jangan pernah menyarankan detik melebihi yang bisa diisi klip.\nBalas JSON:\n{"suggested_seconds":52,"suggested_count":4,"reason":"satu kalimat konkret, tanpa basa-basi"}</string>
     <string name="msg_strict_needs_count">Mode strict butuh jumlah klip yang pasti. Pilih angka, bukan "tanpa batas".</string>
+    <string name="msg_saved_gallery">Tersimpan di Galeri/Kamiclip</string>
+    <string name="msg_save_failed">Gagal menyimpan: %1$s</string>
+    <string name="log_tanpa_jeda">Hasil tanpa jeda: %1$s (%2$d bagian bicara, %3$s dtk jeda dibuang)</string>
+    <string name="label_tanpa_jeda">Tanpa jeda</string>
+    <string name="label_gabungan">Gabungan</string>
 </resources>
