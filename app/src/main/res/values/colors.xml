@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ============================================================
-         KamiClip palette: one ink-tinted neutral ramp, one cobalt
+         KamiClip palette: one ink-tinted neutral ramp, KamiHub violet
          accent, three text roles. Chrome stays neutral; color lives
          only in the accent (selection, primary action) and the
          preview monitor.
          ============================================================ -->
 
     <!-- Ink neutral ramp (dark) -->
-    <color name="ink_deep">#07080D</color>
-    <color name="ink_bg">#0B0D14</color>
-    <color name="ink_surface">#11141C</color>
-    <color name="ink_raised">#1A1E28</color>
-    <color name="ink_raised2">#222836</color>
-    <color name="ink_hairline">#1F2431</color>
+    <color name="ink_deep">#0D0817</color>
+    <color name="ink_bg">#120B20</color>
+    <color name="ink_surface">#1B1230</color>
+    <color name="ink_raised">#251A40</color>
+    <color name="ink_raised2">#302254</color>
+    <color name="ink_hairline">#34265A</color>
 
     <!-- Legacy surface aliases (activity_main + editor use these names) -->
     <color name="bg">@color/ink_bg</color>
@@ -24,14 +24,14 @@
     <color name="divider">@color/ink_hairline</color>
 
     <!-- Text roles: primary, secondary, muted -->
-    <color name="text">#EEF0F5</color>
-    <color name="muted">#A3A9B8</color>
-    <color name="muted_dim">#7A8296</color>
+    <color name="text">#F6F2FF</color>
+    <color name="muted">#C4B5FD</color>
+    <color name="muted_dim">#9D8FC7</color>
 
-    <!-- One accent: cobalt. Used for selection + primary action only. -->
-    <color name="accent">#3D7BFF</color>
-    <color name="accent_pressed">#2C62D9</color>
-    <color name="accent_ink">#0B1220</color>
+    <!-- One accent: violet. Used for selection + primary action only. -->
+    <color name="accent">#8B5CF6</color>
+    <color name="accent_pressed">#7C3AED</color>
+    <color name="accent_ink">#2A1650</color>
 
     <!-- Legacy accent aliases -->
     <color name="accent_dark">@color/accent_pressed</color>
@@ -47,9 +47,9 @@
 
     <!-- Semantic (meaning only, toned to sit in the ramp) -->
     <color name="success">#4CC38A</color>
-    <color name="warn">#E2A64B</color>
+    <color name="warn">#F59E0B</color>
     <color name="danger">#E5484D</color>
-    <color name="gold">#E2A64B</color>
+    <color name="gold">#FCD34D</color>
     <color name="green">#4CC38A</color>
     <color name="red">#E5484D</color>
     <color name="log_green">#8FBFA4</color>
