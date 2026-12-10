@@ -33,7 +33,11 @@ data class Timeline(
     val duration: Double,
     val lines: List<TranscriptLine>,
     val sheets: List<ContactSheet>,
-    val silences: List<Pair<Double, Double>>
+    val silences: List<Pair<Double, Double>>,
+    /** Loud seconds (time to RMS dB), measured per second. Reaction signal. */
+    val energyPeaks: List<Pair<Double, Double>> = emptyList(),
+    /** Measured shot-change times. Natural cut points. */
+    val sceneCuts: List<Double> = emptyList()
 ) {
 
     fun textBetween(from: Double, to: Double): String =
@@ -46,7 +50,7 @@ data class Timeline(
         val sb = StringBuilder()
         for (l in lines) {
             if (l.end <= from || l.start >= to) continue
-            sb.append('[').append(VttParser.fmtT(l.start)).append("] ")
+            sb.append('[').append(VttParser.fmtSec(l.start)).append("] ")
                 .append(l.text).append('\n')
             if (sb.length > limit) break
         }
@@ -84,16 +88,19 @@ data class Timeline(
         ): Timeline {
             val lines = parseTranscript(transcript, duration)
             val silences = detectSilences(src)
+            val peaks = detectEnergyPeaks(src, duration)
+            val cuts = detectSceneCuts(src)
             val sheets = extractSheets(ctx, src, duration, onLog)
             onLog(
                 "Timeline: ${lines.size} baris subtitle, ${silences.size} jeda, " +
+                        "${peaks.size} puncak suara, ${cuts.size} potongan scene, " +
                         "${sheets.size} contact sheet"
             )
-            return Timeline(duration, lines, sheets, silences)
+            return Timeline(duration, lines, sheets, silences, peaks, cuts)
         }
 
         /** Silence gaps give the snapper real cut points, not guesses. */
-        private fun detectSilences(src: String): List<Pair<Double, Double>> {
+        fun detectSilences(src: String): List<Pair<Double, Double>> {
             return try {
                 val session = FFmpegKit.execute(
                     "-hide_banner -i \"$src\" -af silencedetect=noise=-35dB:d=0.45 -f null -"
@@ -107,6 +114,63 @@ data class Timeline(
                     val e = ends.getOrNull(i) ?: return@mapIndexedNotNull null
                     if (e > s) s.coerceAtLeast(0.0) to e else null
                 }
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+
+        /**
+         * Per-second RMS energy, keeping only seconds clearly louder than the
+         * video's own median. Laughter, shouts and reactions live here; the
+         * transcript alone cannot see them. Concept reimplemented from the
+         * reaction-signal stage of open-source clippers (Clippy, MIT).
+         */
+        private fun detectEnergyPeaks(src: String, duration: Double): List<Pair<Double, Double>> {
+            if (duration <= 0) return emptyList()
+            return try {
+                val session = FFmpegKit.execute(
+                    "-hide_banner -i \"$src\" -af " +
+                        "aresample=8000,asetnsamples=n=8000:p=0,astats=metadata=1:reset=1," +
+                        "ametadata=print:key=lavfi.astats.Overall.RMS_level -vn -f null -"
+                )
+                val log = session.allLogsAsString ?: session.output ?: ""
+                val times = Regex("pts_time:([0-9.]+)").findAll(log)
+                    .map { it.groupValues[1].toDouble() }.toList()
+                val levels = Regex("RMS_level=(-?[0-9.]+)").findAll(log)
+                    .map { it.groupValues[1].toDouble() }.toList()
+                val secs = times.zip(levels).filter { it.second > -80.0 }
+                if (secs.size < 8) return emptyList()
+                val sorted = secs.map { it.second }.sorted()
+                val median = sorted[sorted.size / 2]
+                // At least 6 dB over the median, spaced so one laugh is one peak.
+                val peaks = mutableListOf<Pair<Double, Double>>()
+                for (s in secs.sortedByDescending { it.second }) {
+                    if (s.second < median + 6.0) break
+                    if (peaks.any { abs(it.first - s.first) < 5.0 }) continue
+                    peaks.add(s)
+                    if (peaks.size >= 40) break
+                }
+                peaks.sortedBy { it.first }
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+
+        /**
+         * Shot changes from ffmpeg scene scoring, the same signal PySceneDetect
+         * (BSD-3) thresholds. A clip that starts or ends on a shot change looks
+         * cut on purpose instead of mid-shot.
+         */
+        private fun detectSceneCuts(src: String): List<Double> {
+            return try {
+                val session = FFmpegKit.execute(
+                    "-hide_banner -i \"$src\" -vf \"select='gt(scene,0.35)',metadata=print\" -an -f null -"
+                )
+                val log = session.allLogsAsString ?: session.output ?: ""
+                Regex("pts_time:([0-9.]+)").findAll(log)
+                    .map { it.groupValues[1].toDouble() }
+                    .filter { it > 0.5 }
+                    .toList()
             } catch (_: Exception) {
                 emptyList()
             }
