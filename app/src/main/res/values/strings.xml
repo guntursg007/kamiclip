@@ -36,7 +36,7 @@
     <string name="label_key">API key</string>
     <string name="endpoint_hint">Endpoint OpenAI-compatible, model vision.</string>
     <string name="default_target">60</string>
-    <string name="version_label">v3.5</string>
+    <string name="version_label">v3.6</string>
     <string name="label_model">Vision model</string>
     <string name="label_count">Jumlah klip maks</string>
     <string name="label_target">Total durasi maks (detik)</string>
@@ -217,7 +217,7 @@
     <string name="check_strict">Mode ketat: jumlah klip harus pas</string>
     <string name="strict_hint">Kalau bahan tidak cukup, log bilang kurangnya berapa. Klip tidak dikarang.</string>
     <string name="check_auto_cut">Buang jeda: sisakan bagian bicara</string>
-    <string name="auto_cut_hint">Dipotong di jeda audio terukur. Hasil tanpa ruang kosong.</string>
+    <string name="auto_cut_hint">Saat render, file tambahan tanpa jeda dibuat dan tampil di Hasil.</string>
     <string name="advice_title">AI duration suggestion</string>
     <string name="advice_text">You asked for %1$d s. Based on the clips it found, the AI recommends %2$d s.</string>
     <string name="advice_reason">Reason: %1$s</string>
@@ -238,4 +238,9 @@
     <string name="log_render_budget">Rendering %1$d clips, %2$s s, under the %3$d s budget</string>
     <string name="prompt_audit">You are auditing a clip plan before it is rendered.\nThe user asked for: %1$d seconds total, clip count %2$s.\nThe analysis produced: %3$d clips, %4$s seconds total.\nClips:\n%5$s\nTask: decide whether the user\'s duration budget fits this material.\n- If the clips are strong and the budget is realistic, keep it.\n- If the material is thin, suggest a SHORTER total. Do not stretch clips to fill a budget.\n- If the material is rich and clips are being cut short, suggest a LONGER total.\n- Never suggest more seconds than the clips can actually fill.\nReply with JSON:\n{"suggested_seconds":52,"suggested_count":4,"reason":"one sentence, concrete, no filler"}</string>
     <string name="msg_strict_needs_count">Strict mode needs a specific clip count. Pick a number, not "no limit".</string>
+    <string name="msg_saved_gallery">Saved to Gallery/Kamiclip</string>
+    <string name="msg_save_failed">Could not save: %1$s</string>
+    <string name="log_tanpa_jeda">Pause-removed result: %1$s (%2$d speech parts, %3$s s of pauses removed)</string>
+    <string name="label_tanpa_jeda">Tanpa jeda</string>
+    <string name="label_gabungan">Gabungan</string>
 </resources>
