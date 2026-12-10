@@ -214,8 +214,13 @@ class ClipService : Service() {
                 notify(Lang.s(R.string.notif_fetch_failed, msg), -1, done = true)
                 return
             }
-            JobBus.finishFetch(src, r.transcript)
-            JobBus.log(Lang.s(R.string.log_file, File(src.file).name))
+            // Every fetch becomes its own persistent project: video and
+            // transcript move into its folder, old projects stay untouched.
+            val project = ProjectStore.create(applicationContext, src, r.transcript, url)
+            val stored = src.copy(file = File(project.dir, project.videoFile).absolutePath)
+            JobBus.finishFetch(stored, r.transcript, project.id, project.name)
+            JobBus.log(Lang.s(R.string.log_project_saved, project.name))
+            JobBus.log(Lang.s(R.string.log_file, File(stored.file).name))
             notify(Lang.s(R.string.notif_video_ready, src.title), 100, done = true)
         } catch (e: CancellationException) {
             throw e
@@ -235,7 +240,10 @@ class ClipService : Service() {
         notify(Lang.s(R.string.stage_importing), -1)
         try {
             val src = Storage.importVideo(applicationContext, Uri.parse(uriText))
-            JobBus.finishFetch(src, "")
+            val project = ProjectStore.create(applicationContext, src, "", "")
+            val stored = src.copy(file = File(project.dir, project.videoFile).absolutePath)
+            JobBus.finishFetch(stored, "", project.id, project.name)
+            JobBus.log(Lang.s(R.string.log_project_saved, project.name))
             JobBus.log(Lang.s(R.string.msg_imported, src.title))
             notify(Lang.s(R.string.notif_video_ready, src.title), 100, done = true)
         } catch (e: CancellationException) {
@@ -285,6 +293,9 @@ class ClipService : Service() {
                     notify(p.stage, p.pct)
                 }
             )
+            currentProject()?.let {
+                ProjectStore.saveAnalysis(it, analysis.clips, analysis.advice)
+            }
             JobBus.finishAnalyze(analysis)
             JobBus.log(
                 Lang.s(
@@ -364,7 +375,15 @@ class ClipService : Service() {
                 },
                 autoCut = autoCut
             )
-            JobBus.finishRender(result.combined, result.clips)
+            // Results are copied into the project folder too, so reopening
+            // the session later still shows them.
+            val proj = currentProject()
+            val savedOutputs = if (proj != null) {
+                ProjectStore.saveOutputs(applicationContext, proj, result.clips)
+            } else result.clips
+            val savedCombined = savedOutputs.firstOrNull { it.name == result.combined.name }
+                ?: result.combined
+            JobBus.finishRender(savedCombined, savedOutputs)
             JobBus.log(Lang.s(R.string.log_merged, result.combined.displayPath))
             JobBus.log(Lang.s(R.string.log_separate, result.clips.size))
             notify(Lang.s(R.string.notif_render_done, result.clips.size), 100, done = true)
@@ -375,6 +394,11 @@ class ClipService : Service() {
             JobBus.log(Lang.s(R.string.log_error, e.message ?: ""))
             notify(Lang.s(R.string.notif_render_failed), -1, done = true)
         }
+    }
+
+    private fun currentProject(): ProjectStore.Project? {
+        val id = JobBus.state.value.projectId ?: return null
+        return ProjectStore.list(applicationContext).firstOrNull { it.id == id }
     }
 
     // ---- locks -------------------------------------------------------------
