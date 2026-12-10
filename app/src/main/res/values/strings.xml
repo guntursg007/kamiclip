@@ -36,7 +36,7 @@
     <string name="label_key">API key</string>
     <string name="endpoint_hint">Endpoint OpenAI-compatible, model vision.</string>
     <string name="default_target">60</string>
-    <string name="version_label">v3.6</string>
+    <string name="version_label">v3.7</string>
     <string name="label_model">Vision model</string>
     <string name="label_count">Jumlah klip maks</string>
     <string name="label_target">Total durasi maks (detik)</string>
@@ -243,4 +243,17 @@
     <string name="log_tanpa_jeda">Pause-removed result: %1$s (%2$d speech parts, %3$s s of pauses removed)</string>
     <string name="label_tanpa_jeda">Tanpa jeda</string>
     <string name="label_gabungan">Gabungan</string>
+
+    <string name="card_project">Projects</string>
+    <string name="project_hint">Every video is its own project. Video, transcript and results are saved and never overwritten.</string>
+    <string name="project_empty">No projects yet. Fetch a video first.</string>
+    <string name="project_active">Open now</string>
+    <string name="btn_open_project">Open</string>
+    <string name="btn_rename_project">Rename</string>
+    <string name="rename_title">Project name</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="msg_project_opened">Project opened: %1$s</string>
+    <string name="msg_project_missing">That project video was not found</string>
+    <string name="msg_project_renamed">Project renamed: %1$s</string>
+    <string name="log_project_saved">Project saved: %1$s</string>
 </resources>
