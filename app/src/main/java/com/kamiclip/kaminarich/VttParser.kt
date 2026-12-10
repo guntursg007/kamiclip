@@ -32,7 +32,7 @@ object VttParser {
             val start = parseClock(begin)
             val text = clean(body)
             if (text.isEmpty() || text == last) continue
-            out.append("[").append(fmtT(start)).append("] ").append(text).append("\n")
+            out.append("[").append(fmtSec(start)).append("] ").append(text).append("\n")
             last = text
         }
         return out.toString().trim()
@@ -48,7 +48,7 @@ object VttParser {
             val text = clean(lines.filter { it != timing && !it.startsWith("WEBVTT") }.joinToString(" "))
             if (text.isEmpty() || text == last) continue
             val start = parseClock(timing.substringBefore("-->").trim())
-            out.append("[").append(fmtT(start)).append("] ").append(text).append("\n")
+            out.append("[").append(fmtSec(start)).append("] ").append(text).append("\n")
             last = text
         }
         return out.toString().trim()
@@ -77,6 +77,9 @@ object VttParser {
             0.0
         }
     }
+
+    /** Precise seconds for the transcript the model reads, e.g. 123.4. */
+    fun fmtSec(sec: Double): String = String.format(Locale.US, "%.1f", sec)
 
     fun fmtT(sec: Double): String {
         val s = sec.toInt()
