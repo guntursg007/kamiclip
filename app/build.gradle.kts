@@ -14,6 +14,7 @@ android {
         versionCode = 15
         versionName = "3.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     // Signing credentials are passed as -P Gradle properties, never committed.
