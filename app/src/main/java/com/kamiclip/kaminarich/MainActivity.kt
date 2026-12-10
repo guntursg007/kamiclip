@@ -649,7 +649,12 @@ class MainActivity : AppCompatActivity() {
             if (playableUri(file) == null) return@forEachIndexed
             val v = layoutInflater.inflate(R.layout.item_clip_file, clipFilesContainer, false)
             v.findViewById<TextView>(R.id.fileIndex).text = "${i + 1}"
-            v.findViewById<TextView>(R.id.fileName).text = file.name
+            val label = when {
+                "tanpa_jeda" in file.name -> getString(R.string.label_tanpa_jeda) + " · "
+                "gabungan" in file.name -> getString(R.string.label_gabungan) + " · "
+                else -> ""
+            }
+            v.findViewById<TextView>(R.id.fileName).text = label + file.name
             v.findViewById<TextView>(R.id.fileMeta).text =
                 "%.1f MB".format(file.sizeBytes / (1024.0 * 1024.0))
             v.findViewById<Button>(R.id.filePlay).setOnClickListener {
@@ -662,8 +667,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Shareable URI for another app. Never a file:// URI: Android rejects
+     * those with FileUriExposedException, which is why save/share failed.
+     * The stored content URI (FileProvider or MediaStore) is the right one.
+     */
+    private fun shareableUri(file: ClipFile): Uri? {
+        if (file.uri.isNotBlank()) {
+            val u = Uri.parse(file.uri)
+            if (u.scheme == "content") return u
+        }
+        if (file.path.isNotBlank()) {
+            val f = File(file.path)
+            if (f.exists()) {
+                return try {
+                    androidx.core.content.FileProvider.getUriForFile(
+                        this, "$packageName.fileprovider", f
+                    )
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
+        return null
+    }
+
     private fun shareFile(file: ClipFile) {
-        val uri = playableUri(file) ?: run {
+        val uri = shareableUri(file) ?: run {
             toast(getString(R.string.msg_file_missing))
             return
         }
@@ -870,17 +900,47 @@ class MainActivity : AppCompatActivity() {
         }
         val size = selectedSize()
         Prefs.setSize(this, size)
+        Prefs.setAutoCut(this, checkAutoCut.isChecked)
         requestBatteryExemptionOnce()
         val advice = JobBus.state.value.advice
         val choice = JobBus.state.value.choice
         val seconds = advice?.seconds(choice) ?: 0
         val count = advice?.count(choice) ?: 0
-        ClipService.startRender(this, layout, crop, size, seconds, count)
+        ClipService.startRender(
+            this, layout, crop, size, seconds, count, checkAutoCut.isChecked
+        )
     }
 
+    /**
+     * Save means save: copy the result into the gallery first and say so,
+     * then offer sharing. Before, this button only opened a share sheet
+     * with a file:// URI that Android refused.
+     */
     private fun onDownload() {
         val out = JobBus.state.value.output ?: return
-        shareFile(out)
+        lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                try {
+                    Storage.saveToGallery(this@MainActivity, out)
+                } catch (e: Exception) {
+                    null
+                }
+            }
+            if (saved != null) {
+                toast(getString(R.string.msg_saved_gallery))
+                try {
+                    val share = Intent(Intent.ACTION_SEND)
+                    share.type = "video/mp4"
+                    share.putExtra(Intent.EXTRA_STREAM, saved)
+                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    startActivity(Intent.createChooser(share, getString(R.string.btn_download)))
+                } catch (_: Exception) {
+                }
+            } else {
+                toast(getString(R.string.msg_save_failed, out.name))
+                shareFile(out)
+            }
+        }
     }
 
     /** Battery optimisation can freeze a long ffmpeg run; ask once. */
