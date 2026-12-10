@@ -158,6 +158,53 @@ object Storage {
     }
 
     /**
+     * Copies a finished clip into the gallery (Movies/Kamiclip) through
+     * MediaStore, so it shows up in the gallery app. Returns the gallery URI.
+     * Works on every Android version without a storage permission.
+     */
+    fun saveToGallery(ctx: Context, file: ClipFile): Uri {
+        val resolver = ctx.contentResolver
+        val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        } else {
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        }
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
+            put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_MOVIES + "/Kamiclip"
+                )
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+        }
+        val item = resolver.insert(collection, values)
+            ?: throw RuntimeException("MediaStore insert gagal")
+        try {
+            resolver.openOutputStream(item)?.use { out ->
+                val srcFile = file.path.takeIf { it.isNotBlank() }?.let { File(it) }
+                if (srcFile != null && srcFile.exists()) {
+                    srcFile.inputStream().use { it.copyTo(out) }
+                } else {
+                    resolver.openInputStream(Uri.parse(file.uri))?.use { it.copyTo(out) }
+                        ?: throw RuntimeException("File hasil tidak terbaca")
+                }
+            } ?: throw RuntimeException("MediaStore write gagal")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.clear()
+                values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                resolver.update(item, values, null, null)
+            }
+        } catch (e: Exception) {
+            resolver.delete(item, null, null)
+            throw e
+        }
+        return item
+    }
+
+    /**
      * Copies a user-picked video into the work dir. ffmpeg needs a real path, so
      * a content URI has to be materialised first.
      */
