@@ -99,4 +99,35 @@ object AutoCutter {
             skippedPauses = skipped
         )
     }
+    /**
+     * Speech parts inside one chosen clip, for the pause-removed render.
+     * A pause longer than [minGap] is shortened to [keep] seconds of air
+     * (0.15 s each side) instead of vanishing, so speech does not sound
+     * clipped. Concept follows auto-editor's margin padding (Unlicense),
+     * reimplemented here.
+     */
+    fun speechParts(
+        clip: ClipSegment,
+        silences: List<Pair<Double, Double>>,
+        minGap: Double = 0.45,
+        keep: Double = 0.30
+    ): List<ClipSegment> {
+        val cuts = silences
+            .filter { it.second > clip.start && it.first < clip.end }
+            .map { maxOf(it.first, clip.start) to minOf(it.second, clip.end) }
+            .filter { it.second - it.first >= minGap }
+            .sortedBy { it.first }
+        if (cuts.isEmpty()) return listOf(clip)
+        val parts = mutableListOf<ClipSegment>()
+        var cursor = clip.start
+        for (c in cuts) {
+            val end = (c.first + keep / 2).coerceAtMost(clip.end)
+            if (end - cursor >= 0.25) parts.add(clip.copy(start = cursor, end = end))
+            cursor = maxOf(cursor, (c.second - keep / 2).coerceAtLeast(clip.start))
+        }
+        if (clip.end - cursor >= 0.25) parts.add(clip.copy(start = cursor, end = clip.end))
+        return parts.ifEmpty { listOf(clip) }
+    }
+
+
 }
