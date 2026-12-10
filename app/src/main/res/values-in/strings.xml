@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KamiClip</string>
-    <string name="subtitle">AI memetakan struktur video, mencari momen, lalu menyusun batas klip yang utuh.</string>
+    <string name="subtitle">Video panjang jadi klip pendek, otomatis.</string>
 
     <string name="card1">Koneksi AI</string>
-    <string name="card2">Sumber video</string>
-    <string name="card3">Analisis cerita</string>
-    <string name="card4">Layout &amp; render</string>
+    <string name="card2">Video</string>
+    <string name="card3">Cari momen</string>
+    <string name="card4">Tampilan &amp; render</string>
     <string name="card5">Proses</string>
-    <string name="card_result">Hasil render</string>
+    <string name="card_result">Hasil</string>
 
     <string name="base_url_hint">https://openrouter.ai/api/v1</string>
     <string name="api_key_hint">API key provider</string>
     <string name="url_hint">https://www.youtube.com/watch?v=…</string>
 
-    <string name="btn_models">Muat daftar model</string>
-    <string name="btn_save">Simpan konfigurasi</string>
+    <string name="btn_models">Muat model</string>
+    <string name="btn_save">Simpan</string>
     <string name="btn_fetch">Ambil video</string>
-    <string name="btn_pick">Pilih video dari penyimpanan</string>
+    <string name="btn_pick">Pilih dari galeri</string>
     <string name="btn_analyze">Cari momen terbaik</string>
-    <string name="btn_render">Render semua momen</string>
+    <string name="btn_render">Render klip</string>
     <string name="btn_play">Putar</string>
     <string name="btn_pause">Jeda</string>
     <string name="btn_replay">Putar ulang</string>
     <string name="btn_download">Simpan / bagikan</string>
     <string name="btn_share">Bagikan</string>
-    <string name="btn_subtitle">Lampirkan subtitle (SRT/VTT)</string>
-    <string name="sub_hint">Video lokal tidak punya transkrip. Lampirkan file SRT/VTT agar AI menilai kata-katanya; tanpa itu, hanya frame dan jeda audio yang dipakai.</string>
+    <string name="btn_subtitle">Lampirkan subtitle</string>
+    <string name="sub_hint">Video lokal tanpa transkrip. Lampirkan SRT/VTT agar AI menilai kata-katanya.</string>
     <string name="sub_loaded">Subtitle dimuat: %1$d baris</string>
     <string name="sub_failed">File subtitle itu tidak bisa dibaca.</string>
     <string name="btn_grant">Izinkan akses folder</string>
@@ -34,30 +34,30 @@
 
     <string name="label_base">Base URL API</string>
     <string name="label_key">API Key</string>
-    <string name="endpoint_hint">Endpoint OpenAI-compatible dengan model vision.</string>
+    <string name="endpoint_hint">Endpoint OpenAI-compatible, model vision.</string>
     <string name="default_target">60</string>
-    <string name="version_label">2.5</string>
+    <string name="version_label">v3.5</string>
     <string name="label_model">Model vision</string>
-    <string name="label_count">Maksimal jumlah klip</string>
-    <string name="label_target">Batas durasi total (detik)</string>
-    <string name="label_download">Kualitas unduhan (sumber)</string>
+    <string name="label_count">Jumlah klip maks</string>
+    <string name="label_target">Total durasi maks (detik)</string>
+    <string name="label_download">Kualitas unduhan</string>
     <string name="label_layout">Layout</string>
-    <string name="label_crop">Posisi crop (mode Zoom)</string>
-    <string name="label_size">Resolusi output</string>
+    <string name="label_crop">Posisi potong (mode Zoom)</string>
+    <string name="label_size">Resolusi hasil</string>
     <string name="label_clip_files">File klip terpisah</string>
     <string name="count_unlimited">Tanpa batas (AI yang menentukan)</string>
     <string name="label_or">atau</string>
 
-    <string name="check_qc">Periksa kualitas tiap klip dengan AI (QC)</string>
+    <string name="check_qc">Periksa tiap klip dengan AI</string>
     <string name="render_hint">Semua klip dipotong dari timestamp masing-masing lalu digabung berurutan.</string>
     <string name="stage_idle">Siap</string>
 
     <string name="layout_blur_name">Blur background</string>
-    <string name="layout_blur_desc">Video utuh di tengah, latar versi buram. Cocok untuk konten 16:9 tanpa kehilangan bagian apa pun.</string>
+    <string name="layout_blur_desc">Gambar utuh di tengah, latar blur. Aman untuk video 16:9.</string>
     <string name="layout_zoom_name">Zoom to fill</string>
-    <string name="layout_zoom_desc">Video memenuhi layar penuh, sisi kiri-kanan terpotong. Paling tegas untuk konten vertikal.</string>
+    <string name="layout_zoom_desc">Layar penuh, sisi kiri-kanan terpotong. Paling kuat untuk vertikal.</string>
     <string name="layout_fit_name">Fit dengan bar</string>
-    <string name="layout_fit_desc">Seluruh frame tetap terlihat, ada bar gelap di atas dan bawah. Aman untuk teks di tepi.</string>
+    <string name="layout_fit_desc">Gambar utuh, bar gelap atas-bawah. Aman kalau ada teks di tepi.</string>
 
     <string name="crop_left">Kiri</string>
     <string name="crop_center">Tengah</string>
@@ -214,10 +214,10 @@
     <string name="err_yt_no_stream_counts">(progresif=%1$d, videoOnly=%2$d, audio=%3$d)</string>
     <string name="err_yt_no_stream_hint">Kemungkinan video dibatasi usia, region, atau butuh login.</string>
     <string name="err_yt_extract">Ekstraksi gagal: %1$s</string>
-    <string name="check_strict">Mode strict: jumlah klip harus tepat sesuai pilihan saya</string>
-    <string name="strict_hint">Mode normal memperlakukan jumlah sebagai batas atas. Mode strict menolak memberi lebih sedikit: aturan tumpang-tindih dilonggarkan, lalu klip terpanjang dipecah di jeda terukur. Kalau materi memang tidak cukup, log menyebut berapa yang kurang, bukan mengarang klip.</string>
-    <string name="check_auto_cut">Auto cut: buang semua jeda, sisakan scene bicara</string>
-    <string name="auto_cut_hint">Memotong di jeda audio terukur (ffmpeg silencedetect), bukan timestamp karangan model. Hasil: satu file per scene plus gabungan tanpa jeda.</string>
+    <string name="check_strict">Mode ketat: jumlah klip harus pas</string>
+    <string name="strict_hint">Kalau bahan tidak cukup, log bilang kurangnya berapa. Klip tidak dikarang.</string>
+    <string name="check_auto_cut">Buang jeda: sisakan bagian bicara</string>
+    <string name="auto_cut_hint">Dipotong di jeda audio terukur. Hasil tanpa ruang kosong.</string>
     <string name="advice_title">Saran durasi dari AI</string>
     <string name="advice_text">Kamu minta %1$d dtk. Dari klip yang ditemukan, AI menyarankan %2$d dtk.</string>
     <string name="advice_reason">Alasan: %1$s</string>
