@@ -117,7 +117,8 @@ object VideoRenderer {
         crop: String,
         size: String,
         onLog: (String) -> Unit,
-        onProgress: (Int, String) -> Unit
+        onProgress: (Int, String) -> Unit,
+        autoCut: Boolean = false
     ): RenderResult = withContext(Dispatchers.IO) {
         val (w, h) = dims(size)
         val stamp = System.currentTimeMillis() / 1000
@@ -224,10 +225,116 @@ object VideoRenderer {
             // mode copies each file there through MediaStore.
             val published = rendered.map { f -> Storage.publish(ctx, f, f.name) }
             val combinedFile = Storage.publish(ctx, combined, combined.name)
+
+            // Buang jeda is a real deliverable, not a label: every chosen clip
+            // is re-cut at its measured pauses and stitched into one
+            // pause-removed file that heads the result list.
+            if (autoCut) {
+                val silences = Timeline.detectSilences(sourceFile)
+                val parts = valid.flatMap { AutoCutter.speechParts(it, silences) }
+                val removed = (totalSeconds - parts.sumOf { it.end - it.start })
+                    .coerceAtLeast(0.0)
+                onLog(
+                    Lang.s(
+                        R.string.log_tanpa_jeda,
+                        "kamiclip_${stamp}_tanpa_jeda.mp4", parts.size,
+                        "%.0f".format(removed)
+                    )
+                )
+                val partFiles = renderParts(
+                    sourceFile, parts, layout, crop, w, h, threads, n, work,
+                    stamp, onLog, onProgress
+                )
+                val tj = File(outDir, "kamiclip_${stamp}_tanpa_jeda.mp4")
+                concatFiles(partFiles, tj, parts.sumOf { it.end - it.start }, onLog, onProgress)
+                partFiles.forEach { it.delete() }
+                val tjFile = Storage.publish(ctx, tj, tj.name)
+                onProgress(100, Lang.s(R.string.stage_rendered, published.size))
+                return@withContext RenderResult(
+                    tjFile, listOf(tjFile, combinedFile) + published
+                )
+            }
+
             onProgress(100, Lang.s(R.string.stage_rendered, published.size))
             RenderResult(combinedFile, published)
         } finally {
             concatFile?.delete()
         }
     }
+    /** Renders speech parts for the pause-removed file into the work dir. */
+    private suspend fun renderParts(
+        sourceFile: String,
+        parts: List<ClipSegment>,
+        layout: String,
+        crop: String,
+        w: Int,
+        h: Int,
+        threads: Int,
+        workers: Int,
+        work: File,
+        stamp: Long,
+        onLog: (String) -> Unit,
+        onProgress: (Int, String) -> Unit
+    ): List<File> = coroutineScope {
+        val gate = Semaphore(workers)
+        parts.mapIndexed { i, seg ->
+            async(Dispatchers.IO) {
+                gate.withPermit {
+                    val dur = seg.end - seg.start
+                    val out = File(work, "tj_${stamp}_%03d.mp4".format(i + 1))
+                    val vf = filter(layout, crop, w, h)
+                    val cmd = "-y -ss ${seg.start} -i \"$sourceFile\" -t $dur " +
+                            "-filter_complex \"$vf\" -map \"[v]\" -map 0:a? " +
+                            "-c:v libx264 -preset veryfast -crf 20 -threads $threads " +
+                            "-c:a aac -b:a 128k -ar 44100 -ac 2 " +
+                            "-avoid_negative_ts make_zero -movflags +faststart \"${out.absolutePath}\""
+                    val session = FfmpegProgress.run(cmd, dur) { }
+                    if (!FfmpegProgress.ok(session) || !out.exists() || out.length() == 0L) {
+                        out.delete()
+                        throw RuntimeException(
+                            Lang.s(R.string.err_segment_failed, i + 1, session.returnCode?.value ?: -1)
+                        )
+                    }
+                    out
+                }
+            }
+        }.awaitAll()
+    }
+
+    /** Concatenates rendered parts, re-encoding once if stream copy fails. */
+    private fun concatFiles(
+        files: List<File>,
+        out: File,
+        totalSeconds: Double,
+        onLog: (String) -> Unit,
+        onProgress: (Int, String) -> Unit
+    ) {
+        val list = File(out.parentFile, "concat_tj_${System.currentTimeMillis()}.txt")
+        try {
+            list.writeText(files.joinToString("\n") { "file '${it.absolutePath}'" })
+            var session = FfmpegProgress.run(
+                "-y -f concat -safe 0 -i \"${list.absolutePath}\" -c copy " +
+                        "-movflags +faststart \"${out.absolutePath}\"",
+                totalSeconds
+            ) { frac -> onProgress((90 + frac * 9).toInt(), Lang.s(R.string.stage_concat, files.size)) }
+            if (!FfmpegProgress.ok(session) || !out.exists() || out.length() == 0L) {
+                onLog(Lang.s(R.string.log_concat_retry))
+                if (out.exists()) out.delete()
+                session = FfmpegProgress.run(
+                    "-y -f concat -safe 0 -i \"${list.absolutePath}\" " +
+                            "-c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 128k " +
+                            "-movflags +faststart \"${out.absolutePath}\"",
+                    totalSeconds
+                ) { frac -> onProgress((90 + frac * 9).toInt(), Lang.s(R.string.stage_concat, files.size)) }
+            }
+            if (!FfmpegProgress.ok(session) || !out.exists() || out.length() == 0L) {
+                throw RuntimeException(
+                    Lang.s(R.string.err_concat_failed, session.returnCode?.value ?: -1)
+                )
+            }
+        } finally {
+            list.delete()
+        }
+    }
+
 }
