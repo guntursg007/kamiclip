@@ -89,7 +89,8 @@ class ClipService : Service() {
             crop: String,
             size: String,
             seconds: Int,
-            count: Int
+            count: Int,
+            autoCut: Boolean = false
         ) {
             val i = Intent(ctx, ClipService::class.java)
                 .setAction(ACTION_RENDER)
@@ -98,6 +99,7 @@ class ClipService : Service() {
                 .putExtra(EXTRA_SIZE, size)
                 .putExtra(EXTRA_SECONDS, seconds)
                 .putExtra(EXTRA_COUNT, count)
+                .putExtra(EXTRA_AUTOCUT, autoCut)
             start(ctx, i)
         }
 
@@ -174,7 +176,8 @@ class ClipService : Service() {
                     intent?.getStringExtra(EXTRA_CROP) ?: "centre",
                     intent?.getStringExtra(EXTRA_SIZE) ?: "720",
                     intent?.getIntExtra(EXTRA_SECONDS, 0) ?: 0,
-                    intent?.getIntExtra(EXTRA_COUNT, 0) ?: 0
+                    intent?.getIntExtra(EXTRA_COUNT, 0) ?: 0,
+                    intent?.getBooleanExtra(EXTRA_AUTOCUT, false) ?: false
                 )
             }
             else -> {
@@ -316,7 +319,8 @@ class ClipService : Service() {
         crop: String,
         size: String,
         seconds: Int,
-        count: Int
+        count: Int,
+        autoCut: Boolean = false
     ) {
         val src = JobBus.state.value.source
         val analysed = JobBus.state.value.clips
@@ -357,7 +361,8 @@ class ClipService : Service() {
                 onProgress = { p, stage ->
                     JobBus.progress(p, stage)
                     notify(stage, p)
-                }
+                },
+                autoCut = autoCut
             )
             JobBus.finishRender(result.combined, result.clips)
             JobBus.log(Lang.s(R.string.log_merged, result.combined.displayPath))
