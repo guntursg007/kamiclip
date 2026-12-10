@@ -302,7 +302,7 @@ object VideoRenderer {
     }
 
     /** Concatenates rendered parts, re-encoding once if stream copy fails. */
-    private fun concatFiles(
+    private suspend fun concatFiles(
         files: List<File>,
         out: File,
         totalSeconds: Double,
