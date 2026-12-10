@@ -403,7 +403,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="#000000">
-                <com.kamiclip.kaminarich.editor.AspectFrameLayout
+                <com.kamiclip.kaminarich.AspectFrameLayout
                     android:id="@+id/videoPreviewStage"
                     android:layout_width="wrap_content"
                     android:layout_height="240dp"
@@ -413,7 +413,7 @@
                         android:id="@+id/videoPreview"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent" />
-                </com.kamiclip.kaminarich.editor.AspectFrameLayout>
+                </com.kamiclip.kaminarich.AspectFrameLayout>
             </FrameLayout>
             <LinearLayout
                 android:layout_width="match_parent"

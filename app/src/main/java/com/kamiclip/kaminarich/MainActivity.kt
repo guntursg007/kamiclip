@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progress: ProgressBar
     private lateinit var clipsContainer: LinearLayout
     private lateinit var videoPreview: VideoView
-    private lateinit var videoPreviewStage: com.kamiclip.kaminarich.editor.AspectFrameLayout
+    private lateinit var videoPreviewStage: com.kamiclip.kaminarich.AspectFrameLayout
     private lateinit var rootScroll: ScrollView
     private lateinit var layoutPreview: ImageView
     private lateinit var layoutName: TextView

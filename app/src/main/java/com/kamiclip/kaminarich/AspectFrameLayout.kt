@@ -1,4 +1,4 @@
-package com.kamiclip.kaminarich.editor
+package com.kamiclip.kaminarich
 
 import android.content.Context
 import android.util.AttributeSet

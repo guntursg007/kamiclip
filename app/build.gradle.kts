@@ -11,8 +11,8 @@ android {
         applicationId = "com.kamiclip.kaminarich"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.6"
+        versionCode = 15
+        versionName = "3.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
