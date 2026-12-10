@@ -14,7 +14,8 @@ package com.kamiclip.kaminarich
  */
 object BoundarySnapper {
 
-    private val CUE = Regex("^\\[(\\d{1,2}):(\\d{2})\\]\\s*(.*)$")
+    private val CUE = Regex("^\\[(\\d{1,3}):(\\d{2})\\]\\s*(.*)$")
+    private val CUE_SEC = Regex("^\\[(\\d+(?:\\.\\d+)?)\\]\\s*(.*)$")
 
     /** Indonesian speech runs about 2.9 words per second. */
     private const val SECONDS_PER_WORD = 0.34
@@ -30,9 +31,13 @@ object BoundarySnapper {
         if (raw.isBlank()) return emptyList()
         val starts = mutableListOf<Pair<Double, String>>()
         for (line in raw.lineSequence()) {
-            val m = CUE.find(line.trim()) ?: continue
-            val start = m.groupValues[1].toDouble() * 60 + m.groupValues[2].toDouble()
-            val text = m.groupValues[3].trim()
+            val trimmed = line.trim()
+            val sec = CUE_SEC.find(trimmed)
+            val m = if (sec == null) CUE.find(trimmed) else null
+            if (sec == null && m == null) continue
+            val start = if (sec != null) sec.groupValues[1].toDouble()
+                else m!!.groupValues[1].toDouble() * 60 + m.groupValues[2].toDouble()
+            val text = (sec?.groupValues?.get(2) ?: m!!.groupValues[3]).trim()
             if (text.isEmpty()) continue
             starts.add(start to text)
         }
@@ -46,6 +51,48 @@ object BoundarySnapper {
             TranscriptLine(start, end.coerceAtMost(limit), text)
         }.filter { it.start < limit }
     }
+
+    /**
+     * Finds the cue a quoted line really belongs to. The model copies a quote
+     * far more reliably than it invents a timestamp, so the quote is the anchor
+     * and the measured cue time is the truth. Returns null when nothing matches
+     * well enough.
+     */
+    fun findQuote(
+        lines: List<TranscriptLine>,
+        quote: String,
+        near: Double = -1.0
+    ): TranscriptLine? {
+        val q = normalize(quote)
+        if (q.length < 8 || lines.isEmpty()) return null
+        val qWords = q.split(' ').filter { it.length > 2 }.toSet()
+        if (qWords.isEmpty()) return null
+        var best: TranscriptLine? = null
+        var bestScore = 0.0
+        for (l in lines) {
+            val lt = normalize(l.text)
+            val score = when {
+                lt.contains(q) || q.contains(lt) && lt.length >= 8 -> 1.0
+                else -> {
+                    val lw = lt.split(' ').filter { it.length > 2 }.toSet()
+                    if (lw.isEmpty()) 0.0
+                    else qWords.intersect(lw).size.toDouble() / qWords.size
+                }
+            }
+            // Prefer the match closest to the model's claimed time on ties.
+            val tie = if (near >= 0) -kotlin.math.abs(l.start - near) / 100000.0 else 0.0
+            if (score + tie > bestScore) {
+                bestScore = score + tie
+                best = l
+            }
+        }
+        return if (bestScore >= 0.55) best else null
+    }
+
+    private fun normalize(s: String): String = s.lowercase()
+        .replace(Regex("[^a-z0-9 ]"), " ")
+        .replace(Regex("\\s+"), " ")
+        .trim()
 
     fun endsSentence(t: String): Boolean {
         val s = t.trim().trimEnd('"', '\'', ')', ']', '”', '’')
