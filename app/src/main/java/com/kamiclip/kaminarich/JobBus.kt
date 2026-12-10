@@ -34,7 +34,10 @@ object JobBus {
         /** Stitched result. Carries the real path and a playable URI. */
         val output: ClipFile? = null,
         /** One file per clip, ready to publish individually. */
-        val outputs: List<ClipFile> = emptyList()
+        val outputs: List<ClipFile> = emptyList(),
+        /** Active persistent project, null before the first fetch/import. */
+        val projectId: String? = null,
+        val projectName: String = ""
     )
 
     private const val MAX_LOGS = 80
@@ -74,16 +77,42 @@ object JobBus {
         }
     }
 
-    fun finishFetch(source: VideoSource, transcript: String) {
+    fun finishFetch(
+        source: VideoSource, transcript: String,
+        projectId: String? = null, projectName: String = ""
+    ) {
         _state.update {
             it.copy(
                 busy = false, kind = Kind.IDLE, progress = 100,
                 stage = Lang.s(R.string.stage_ready),
                 source = source, transcript = transcript,
                 clips = emptyList(), advice = null, strictShortfall = 0, autoCut = null,
-                output = null, outputs = emptyList(), error = null
+                output = null, outputs = emptyList(), error = null,
+                projectId = projectId, projectName = projectName
             )
         }
+    }
+
+    /** Reopens a saved project session exactly as it was left. */
+    fun loadSession(session: ProjectStore.Session) {
+        _state.update {
+            it.copy(
+                busy = false, kind = Kind.IDLE, progress = 100,
+                stage = Lang.s(R.string.stage_ready),
+                source = session.source, transcript = session.transcript,
+                clips = session.clips, advice = session.advice,
+                choice = DurationAdvice.Choice.REQUESTED,
+                strictShortfall = 0, autoCut = null,
+                output = session.outputs.firstOrNull(),
+                outputs = session.outputs, error = null,
+                projectId = session.project.id,
+                projectName = session.project.name
+            )
+        }
+    }
+
+    fun setProjectName(name: String) {
+        _state.update { it.copy(projectName = name) }
     }
 
     fun finishAnalyze(a: StoryClipper.Analysis) {
