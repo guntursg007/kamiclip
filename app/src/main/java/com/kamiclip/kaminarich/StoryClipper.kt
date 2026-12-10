@@ -146,7 +146,9 @@ object StoryClipper {
         val why: String,
         val hook: String,
         val payoff: String,
-        val confidence: Double
+        val confidence: Double,
+        /** Exact transcript quote anchoring this moment, when the model gave one. */
+        val quote: String = ""
     )
 
     private fun discover(
@@ -171,10 +173,14 @@ object StoryClipper {
                 Cari SEMUA momen yang berpotensi jadi klip pendek menarik di dalam chapter ini.
                 Kamu BELUM menentukan batas akhir klip. Cukup tandai titik intinya.
 
-                Kategori yang dicari: strong_hook, emotional, humor, insight, debate, payoff.
+                Kategori yang dicari: strong_hook, emotional, humor, insight, debate, payoff,
+                opinion_bomb, revelation, conflict, quotable, practical_value, reaction.
 
                 Untuk setiap kandidat berikan:
-                - time: detik (dari awal video) tempat inti momen terjadi
+                - time: detik (dari awal video, angka desimal seperti 120.5) tempat inti momen terjadi.
+                  Timestamp transkrip di bawah adalah detik desimal dalam kurung siku.
+                - quote: SALIN PERSIS satu kalimat dari transkrip di inti momen itu, kata per kata.
+                  Ini jangkar utama; time hanya perkiraan.
                 - category
                 - why: kenapa menarik, satu kalimat
                 - hook: kalimat pembuka yang memancing
@@ -185,9 +191,14 @@ object StoryClipper {
                 - Maksimal ${if (cfg.unlimited) 10 else 6} kandidat, hanya yang benar-benar layak.
                 - Sebar di seluruh chapter, jangan menumpuk di awal.
                 - Jangan mengarang isi yang tidak terlihat atau tidak terbaca.
+                - Momen harus utuh: ada awal konteks dan akhir yang tuntas, bukan potongan kalimat.
                 - Jika chapter tidak punya momen layak, balas {"candidates":[]}.
 
-                Balas JSON: {"candidates":[{"time":120.5,"category":"insight","why":"...","hook":"...","payoff":"...","confidence":0.8}]}
+                Sinyal terukur di chapter ini (detik): puncak suara/reaksi ${signalList(tl.energyPeaks.map { it.first }, from, to)};
+                potongan scene ${signalList(tl.sceneCuts, from, to)}.
+                Sinyal ini petunjuk, bukan perintah: momen dekat puncak suara sering reaksi asli.
+
+                Balas JSON: {"candidates":[{"time":120.5,"quote":"...","category":"insight","why":"...","hook":"...","payoff":"...","confidence":0.8}]}
 
                 $transcriptBlock
                 """.trimIndent()
@@ -220,17 +231,30 @@ object StoryClipper {
         for (i in 0 until arr.length()) {
             val c = arr.optJSONObject(i) ?: continue
             val t = c.optDouble("time", -1.0)
-            if (t < 0 || t < from - 2 || t > to + 2) continue
+            if (t < 0 || t < from - 30 || t > to + 30) continue
+            val quote = c.optString("quote", "").take(300)
+            // The quote is the anchor: its measured cue time beats the model's
+            // guessed timestamp. No match means the moment may be invented,
+            // so its confidence is cut instead of trusting it blindly.
+            val anchored = if (tl.lines.isNotEmpty()) {
+                BoundarySnapper.findQuote(tl.lines, quote, t)
+            } else {
+                null
+            }
+            val realTime = anchored?.start ?: t
+            if (realTime < from - 30 || realTime > to + 30) continue
             out.add(
                 Candidate(
-                    time = t.coerceIn(0.0, tl.duration),
+                    time = realTime.coerceIn(0.0, tl.duration),
                     chapterFrom = from,
                     chapterTo = to,
                     category = c.optString("category", "insight"),
                     why = c.optString("why", "").take(240),
                     hook = c.optString("hook", "").take(200),
                     payoff = c.optString("payoff", "").take(200),
-                    confidence = c.optDouble("confidence", 0.5)
+                    confidence = c.optDouble("confidence", 0.5) *
+                            if (tl.lines.isEmpty() || anchored != null) 1.0 else 0.65,
+                    quote = quote
                 )
             )
         }
@@ -318,9 +342,13 @@ object StoryClipper {
                 tapi jangan pernah melewati batas keras.
 
                 Balas JSON:
-                {"start":112.4,"end":168.9,"title":"...","category":"...","hook":"...","summary":"...","ending":"...",
+                {"start":112.4,"end":168.9,"start_quote":"kalimat pertama klip, salin persis",
+                 "end_quote":"kalimat terakhir klip, salin persis",
+                 "title":"...","category":"...","hook":"...","summary":"...","ending":"...",
                  "story_completeness":85,"hook_strength":80,"context_clarity":90,"engagement":75,
                  "emotional_impact":70,"standalone_quality":85,"confidence":0.8}
+                start/end adalah detik desimal. start_quote dan end_quote wajib salinan persis
+                dari transkrip, karena batas akhir ditentukan dari kutipan itu.
 
                 Semua skor 0-100. story_completeness menilai apakah cerita tuntas.
                 context_clarity menilai apakah penonton baru paham tanpa video asli.
@@ -338,8 +366,13 @@ object StoryClipper {
             return null
         }
 
-        val rawStart = json.optDouble("start", cand.time - 10)
-        val rawEnd = json.optDouble("end", cand.time + 10)
+        var rawStart = json.optDouble("start", cand.time - 10)
+        var rawEnd = json.optDouble("end", cand.time + 10)
+        // Quote anchoring: the exact first/last sentence beats guessed times.
+        BoundarySnapper.findQuote(tl.lines, json.optString("start_quote", ""), rawStart)
+            ?.let { rawStart = it.start }
+        BoundarySnapper.findQuote(tl.lines, json.optString("end_quote", ""), rawEnd)
+            ?.let { rawEnd = it.end }
         if (rawEnd <= rawStart) return null
 
         // Local correction: the model gives intent, the timeline gives truth.
@@ -504,6 +537,76 @@ object StoryClipper {
         return out
     }
 
+    private fun signalList(times: List<Double>, from: Double, to: Double): String {
+        val inside = times.filter { it in from..to }.take(20)
+        return if (inside.isEmpty()) "tidak ada"
+        else inside.joinToString(", ") { "%.0f".format(it) }
+    }
+
+    /**
+     * Deterministic signal bonus: a clip containing a measured loud peak, or
+     * opening/closing near a shot change, is more likely a real moment than
+     * one the model picked from text alone.
+     */
+    private fun signalBonus(c: ClipSegment, tl: Timeline): Double {
+        var bonus = 0.0
+        if (tl.energyPeaks.any { it.first in c.start..c.end }) bonus += 8.0
+        if (tl.sceneCuts.any { kotlin.math.abs(it - c.start) <= 1.5 }) bonus += 3.0
+        if (tl.sceneCuts.any { kotlin.math.abs(it - c.end) <= 1.5 }) bonus += 3.0
+        return bonus
+    }
+
+    /**
+     * Global re-rank: candidates were scored chapter by chapter, so a weak
+     * chapter's best can outrank a strong chapter's second. One call ranks
+     * them against each other. Concept from open-source clippers that rank
+     * globally after per-chunk discovery (AI-Youtube-Shorts-Generator and
+     * Clippy, both MIT), reimplemented here.
+     */
+    private fun globalRerank(
+        cfg: Config,
+        tl: Timeline,
+        clips: List<ClipSegment>,
+        onLog: (String) -> Unit
+    ): List<ClipSegment> {
+        if (clips.size < 3) return clips
+        val list = clips.mapIndexed { i, c ->
+            val snippet = tl.textBetween(c.start, c.end).take(220)
+            "$i. [${"%.0f".format(c.start)}-${"%.0f".format(c.end)}] ${c.title} " +
+                    "(skor ${"%.0f".format(c.score)}, ${c.category}) $snippet"
+        }.joinToString("\n")
+        val parts = listOf(
+            AiClient.Part.Text(
+                """
+                Urutkan kandidat klip ini dari yang paling layak ditonton sampai paling lemah.
+                Nilai: hook di detik pertama, cerita utuh, payoff tuntas, bisa dipahami penonton baru.
+                Jangan ubah isinya, cukup urutan nomornya.
+
+                $list
+
+                Balas JSON: {"order":[2,0,1]}
+                """.trimIndent()
+            )
+        )
+        val json = try {
+            AiClient.completeJson(cfg.baseUrl, cfg.apiKey, cfg.model, SYSTEM_EDITOR, parts, 0.1)
+        } catch (e: Exception) {
+            onLog("Re-rank global dilewati: ${e.message?.take(80) ?: ""}")
+            return clips
+        }
+        val arr = json.optJSONArray("order") ?: return clips
+        val order = (0 until arr.length()).map { arr.optInt(it, -1) }
+            .filter { it in clips.indices }.distinct()
+        if (order.size < 3) return clips
+        onLog("Re-rank global: ${order.size} kandidat dibandingkan ulang.")
+        return clips.mapIndexed { i, c ->
+            val rank = order.indexOf(i)
+            val bonus = if (rank < 0) 0.0
+            else (order.size - rank).toDouble() / order.size * 8.0
+            c.copy(score = c.score + bonus)
+        }
+    }
+
     // ---- scoring ------------------------------------------------------------
 
     private fun weighted(c: ClipSegment): Double =
@@ -561,38 +664,8 @@ object StoryClipper {
         }
         onProgress(Progress(Lang.s(R.string.stage_timeline), plan.at(1.0)))
 
-        // Auto cut is a different job: no story analysis, just strip dead air.
-        if (cfg.autoCut) {
-            val cut = AutoCutter.plan(
-                duration = tl.duration,
-                silences = tl.silences,
-                label = { i -> Lang.s(R.string.scene_label, i + 1) }
-            )
-            if (cut.scenes.isEmpty()) throw RuntimeException(Lang.s(R.string.err_auto_cut_empty))
-            onLog(
-                Lang.s(
-                    R.string.log_auto_cut,
-                    cut.scenes.size, cut.pauseCount, "%.0f".format(cut.removedSeconds)
-                )
-            )
-            if (cut.skippedPauses > 0) {
-                onLog(Lang.s(R.string.log_auto_cut_skipped, cut.skippedPauses))
-            }
-            // Auto cut is not a budget job: the whole point is to keep every
-            // speech scene. The advice therefore names the full kept length, so
-            // the renderer trims nothing.
-            val full = kotlin.math.ceil(cut.keptSeconds).toInt().coerceAtLeast(1)
-            val advice = DurationAdvice.Advice(
-                requested = full,
-                suggested = full,
-                requestedCount = 0,
-                suggestedCount = 0,
-                reason = "",
-                matches = true
-            )
-            onProgress(Progress(Lang.s(R.string.stage_analyzed, cut.scenes.size), plan.done()))
-            return Analysis(cut.scenes, advice, 0, cut)
-        }
+        // Buang jeda no longer replaces analysis. It is a render deliverable:
+        // the AI still picks moments, and rendering adds a pause-removed file.
 
         // Stage 2
         val chapters = chapters(cfg, tl, onLog)
@@ -601,7 +674,10 @@ object StoryClipper {
         // Stage 3
         val candidates = mutableListOf<Candidate>()
         chapters.forEachIndexed { i, ch ->
-            val found = discover(cfg, tl, ch, onLog)
+            // Overlap neighbours by 30 s so a moment on a chapter border is
+            // seen whole by at least one pass. Dedupe later removes doubles.
+            val widened = max(0.0, ch.first - 30.0) to min(tl.duration, ch.second + 30.0)
+            val found = discover(cfg, tl, widened, onLog)
             candidates.addAll(found)
             onProgress(
                 Progress(
@@ -628,6 +704,25 @@ object StoryClipper {
                     )
                 )
             }
+        }
+        // Measured reaction peaks the model may have missed become candidates
+        // too, spaced away from moments already found.
+        for (peak in tl.energyPeaks.sortedByDescending { it.second }) {
+            if (candidates.size >= 60) break
+            if (candidates.any { kotlin.math.abs(it.time - peak.first) < 12.0 }) continue
+            candidates.add(
+                Candidate(
+                    time = peak.first,
+                    chapterFrom = max(0.0, peak.first - 60.0),
+                    chapterTo = min(tl.duration, peak.first + 60.0),
+                    category = "reaction",
+                    why = "Puncak suara terukur di detik ${"%.0f".format(peak.first)}",
+                    hook = "",
+                    payoff = "",
+                    confidence = 0.62
+                )
+            )
+            if (candidates.count { it.category == "reaction" } >= 6) break
         }
         onLog(Lang.s(R.string.log_candidates, candidates.size))
 
@@ -660,11 +755,12 @@ object StoryClipper {
         // Deduplicate overlaps, keep best score first.
         // Text sub-scores only exist when there is speech. Without it, the
         // confidence from discovery is the only ranking signal we have.
-        val scored = optimized
-            .map { c ->
-                val hasText = c.storyCompleteness + c.contextClarity + c.hookStrength > 0
-                c.copy(score = if (hasText) weighted(c) else c.score)
-            }
+        val fused = optimized.map { c ->
+            val hasText = c.storyCompleteness + c.contextClarity + c.hookStrength > 0
+            val base = if (hasText) weighted(c) else c.score
+            c.copy(score = base * 0.88 + signalBonus(c, tl))
+        }
+        val scored = globalRerank(cfg, tl, fused, onLog)
             .sortedByDescending { it.score }
         val kept = mutableListOf<ClipSegment>()
         for (c in scored) {
