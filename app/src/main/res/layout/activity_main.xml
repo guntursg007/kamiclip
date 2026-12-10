@@ -273,6 +273,61 @@
             </LinearLayout>
             <TextView
                 style="@style/FieldLabel"
+                android:text="@string/label_prompt" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/chipReaction"
+                    style="@style/BtnSecondary"
+                    android:layout_width="0dp"
+                    android:layout_weight="1.2"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/preset_reaction"
+                    android:textSize="12sp" />
+                <Button
+                    android:id="@+id/chipFunny"
+                    style="@style/BtnSecondary"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/preset_funny"
+                    android:textSize="12sp" />
+                <Button
+                    android:id="@+id/chipHighlight"
+                    style="@style/BtnSecondary"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/preset_highlight"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <EditText
+                android:id="@+id/editPrompt"
+                style="@style/FieldInput"
+                android:minHeight="88dp"
+                android:gravity="top|start"
+                android:hint="@string/prompt_hint"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="5" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="12dp"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/prompt_help"
+                android:textColor="@color/muted_dim"
+                android:textSize="11sp" />
+            <TextView
+                style="@style/FieldLabel"
                 android:text="@string/label_count" />
             <Spinner
                 android:id="@+id/spinnerCount"

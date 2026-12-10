@@ -11,7 +11,7 @@ import java.io.File
  * folder so an old video is never overwritten by a new one:
  *
  *   projects/<id>/
- *     project.json     name, source title, url, duration, timestamps
+ *     project.json     name, source title, url, duration, timestamps, prompt
  *     video.<ext>      the downloaded/imported source video
  *     transkrip.txt    transcript/script (may be empty)
  *     momen.json       analysed clips + duration advice
@@ -36,7 +36,9 @@ object ProjectStore {
         val duration: Double,
         val createdAt: Long,
         var updatedAt: Long,
-        val videoFile: String
+        val videoFile: String,
+        /** User's custom moment instruction for this project. */
+        var prompt: String = ""
     )
 
     data class Session(
@@ -102,6 +104,13 @@ object ProjectStore {
         val updated = p.copy(name = clean, updatedAt = System.currentTimeMillis())
         saveMeta(updated)
         return updated
+    }
+
+    /** Saves the custom AI prompt with the project, so reopening restores it. */
+    fun savePrompt(p: Project, prompt: String) {
+        if (p.prompt == prompt) return
+        p.prompt = prompt
+        touch(p)
     }
 
     fun saveTranscript(p: Project, transcript: String) {
@@ -253,6 +262,7 @@ object ProjectStore {
             put("createdAt", p.createdAt)
             put("updatedAt", p.updatedAt)
             put("videoFile", p.videoFile)
+            put("prompt", p.prompt)
         }
         File(p.dir, "project.json").writeText(o.toString())
     }
@@ -271,7 +281,8 @@ object ProjectStore {
                 duration = o.optDouble("duration", 0.0),
                 createdAt = o.optLong("createdAt", dir.lastModified()),
                 updatedAt = o.optLong("updatedAt", dir.lastModified()),
-                videoFile = o.optString("videoFile", "video.mp4")
+                videoFile = o.optString("videoFile", "video.mp4"),
+                prompt = o.optString("prompt", "")
             )
         } catch (_: Exception) {
             null

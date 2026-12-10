@@ -186,6 +186,70 @@ object BoundarySnapper {
         return if (end - start >= floor) start to end else null
     }
 
+    /** Breath kept after the last laugh peak so the reaction lands. */
+    const val REACTION_TAIL = 2.5
+
+    /** Lead-in kept before the reacted content appears on screen. */
+    const val REACTION_LEAD = 0.8
+
+    /**
+     * Reaction start: just before the reacted content appears. A scene cut
+     * near the proposed start is where the new video enters, so the clip
+     * opens a beat before it. Without a cut, a small lead-in is added.
+     * A start already well before the cut (host intro/context) is kept.
+     */
+    fun reactionStart(start: Double, sceneCuts: List<Double>): Double {
+        val cut = sceneCuts
+            .filter { it in (start - 2.0)..(start + 4.0) }
+            .minByOrNull { kotlin.math.abs(it - start) }
+        return if (cut != null) {
+            (cut - REACTION_LEAD).coerceAtLeast(0.0)
+        } else {
+            (start - 1.2).coerceAtLeast(0.0)
+        }
+    }
+
+    /**
+     * Reaction end: never stop before the laugh. Measured energy peaks are
+     * the laugh/reaction anchor — the end is pushed past every peak that
+     * chains from the proposed end (laughter often comes in waves), plus a
+     * breath. A scene cut after the last peak is the next segment entering,
+     * so the clip ends at that cut instead of bleeding into it.
+     */
+    fun reactionEnd(
+        end: Double,
+        energyPeaks: List<Pair<Double, Double>>,
+        sceneCuts: List<Double>,
+        duration: Double,
+        maxEnd: Double
+    ): Double {
+        val cap = minOf(maxEnd, if (duration > 0) duration else maxEnd)
+        var target = end
+        var lastPeak: Double? = null
+        // Chain peaks: each wave of laughter extends the window for the next.
+        for (peak in energyPeaks.map { it.first }.sorted()) {
+            if (peak < end - 3.0) continue
+            if (peak <= target + 8.0) {
+                lastPeak = peak
+                target = maxOf(target, peak + REACTION_TAIL)
+            } else {
+                break
+            }
+        }
+        if (lastPeak == null) {
+            // No measured peak: still keep a breath after the proposed end.
+            target = end + 1.2
+        } else {
+            // End at the scene cut that brings the next segment in, when it
+            // lands after the laugh but before/just after our padded end.
+            val cut = sceneCuts
+                .filter { it > lastPeak + REACTION_LEAD && it <= target + 3.0 && it > end }
+                .minOrNull()
+            if (cut != null) target = cut
+        }
+        return target.coerceIn(end, cap.coerceAtLeast(end))
+    }
+
     private fun silenceAround(t: Double, silences: List<Pair<Double, Double>>): Pair<Double, Double>? =
         silences.firstOrNull { t >= it.first - 0.5 && t <= it.second + 0.5 }
 

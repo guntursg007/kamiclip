@@ -38,7 +38,9 @@ object StoryClipper {
         /** Return exactly [count] clips, or report an honest shortfall. */
         val strict: Boolean = false,
         /** Skip story analysis: cut every measured pause instead. */
-        val autoCut: Boolean = false
+        val autoCut: Boolean = false,
+        /** User's own moment instruction, e.g. "ambil momen + ketawa". */
+        val customPrompt: String = ""
     ) {
         val unlimited: Boolean get() = count <= 0
 
@@ -197,6 +199,10 @@ object StoryClipper {
                 Sinyal terukur di chapter ini (detik): puncak suara/reaksi ${signalList(tl.energyPeaks.map { it.first }, from, to)};
                 potongan scene ${signalList(tl.sceneCuts, from, to)}.
                 Sinyal ini petunjuk, bukan perintah: momen dekat puncak suara sering reaksi asli.
+                ${PromptPresets.instructionBlock(cfg.customPrompt)}
+                ${PromptPresets.reactionBoundaryRules(cfg.customPrompt)}
+                Jika instruksi pengguna meminta jenis momen tertentu, hanya kandidat yang
+                sesuai instruksi itu yang layak; momen lain yang tidak sesuai jangan dimasukkan.
 
                 Balas JSON: {"candidates":[{"time":120.5,"quote":"...","category":"insight","why":"...","hook":"...","payoff":"...","confidence":0.8}]}
 
@@ -282,7 +288,13 @@ object StoryClipper {
                 onLog(Lang.s(R.string.log_no_pause, VttParser.fmtT(cand.time)))
                 return null
             }
-            val (s0, e0) = win
+            var (s0, e0) = win
+            if (PromptPresets.isReactionMode(cfg.customPrompt, cand.category)) {
+                s0 = BoundarySnapper.reactionStart(s0, tl.sceneCuts)
+                e0 = BoundarySnapper.reactionEnd(
+                    e0, tl.energyPeaks, tl.sceneCuts, tl.duration, s0 + maxLen + 12.0
+                )
+            }
             onLog(
                 Lang.s(
                     R.string.log_pause_clip,
@@ -350,6 +362,11 @@ object StoryClipper {
                 start/end adalah detik desimal. start_quote dan end_quote wajib salinan persis
                 dari transkrip, karena batas akhir ditentukan dari kutipan itu.
 
+                ${PromptPresets.instructionBlock(cfg.customPrompt)}
+                ${PromptPresets.reactionBoundaryRules(cfg.customPrompt, cand.category)}
+                Sinyal terukur sekitar momen (detik): puncak suara/reaksi ${signalList(tl.energyPeaks.map { it.first }, probeFrom, probeTo)};
+                potongan scene ${signalList(tl.sceneCuts, probeFrom, probeTo)}.
+
                 Semua skor 0-100. story_completeness menilai apakah cerita tuntas.
                 context_clarity menilai apakah penonton baru paham tanpa video asli.
 
@@ -376,18 +393,30 @@ object StoryClipper {
         if (rawEnd <= rawStart) return null
 
         // Local correction: the model gives intent, the timeline gives truth.
-        val start = tl.snapStart(rawStart)
+        var start = tl.snapStart(rawStart)
         var end = tl.snapEnd(rawEnd)
 
+        // Reaction clips: start before the reacted content appears and end
+        // after the laugh, anchored on measured peaks/scene cuts. The laugh
+        // may need a little room past the per-clip cap; cutting it off is
+        // exactly the failure the user reported.
+        val reaction = PromptPresets.isReactionMode(cfg.customPrompt, cand.category)
+        if (reaction) {
+            start = BoundarySnapper.reactionStart(start, tl.sceneCuts)
+            end = BoundarySnapper.reactionEnd(
+                end, tl.energyPeaks, tl.sceneCuts, tl.duration, start + maxLen + 12.0
+            )
+        }
+
         // Hard cap: the model routinely overshoots, so clamp to a real sentence edge.
-        val hardMax = start + maxLen
+        val hardMax = start + if (reaction) maxLen + 12.0 else maxLen
         if (end > hardMax) {
-            val fitted = tl.fitEnd(start, maxLen)
+            val fitted = tl.fitEnd(start, hardMax - start)
             if (fitted != null) {
                 onLog(
                     Lang.s(
                         R.string.log_shortened,
-                        maxLen.toInt(), VttParser.fmtT(start), VttParser.fmtT(fitted)
+                        (hardMax - start).toInt(), VttParser.fmtT(start), VttParser.fmtT(fitted)
                     )
                 )
                 end = fitted
@@ -484,17 +513,24 @@ object StoryClipper {
             } else {
                 tl.snapEnd(sEnd)
             }
-            if (fixedEnd - fixedStart > 4) {
+            val guardedEnd = if (PromptPresets.isReactionMode(cfg.customPrompt, clip.category)) {
+                BoundarySnapper.reactionEnd(
+                    fixedEnd, tl.energyPeaks, tl.sceneCuts, tl.duration, fixedStart + cfg.maxPerClip + 12.0
+                )
+            } else {
+                fixedEnd
+            }
+            if (guardedEnd - fixedStart > 4) {
                 onLog(
                     Lang.s(
                         R.string.log_qc_fixed,
                         VttParser.fmtT(clip.start), VttParser.fmtT(clip.end),
-                        VttParser.fmtT(fixedStart), VttParser.fmtT(fixedEnd)
+                        VttParser.fmtT(fixedStart), VttParser.fmtT(guardedEnd)
                     )
                 )
                 return clip.copy(
                     start = fixedStart,
-                    end = fixedEnd,
+                    end = guardedEnd,
                     qualityStatus = "fixed",
                     rejectionReasons = issueText
                 )
@@ -581,6 +617,10 @@ object StoryClipper {
                 Urutkan kandidat klip ini dari yang paling layak ditonton sampai paling lemah.
                 Nilai: hook di detik pertama, cerita utuh, payoff tuntas, bisa dipahami penonton baru.
                 Jangan ubah isinya, cukup urutan nomornya.
+                ${PromptPresets.instructionBlock(cfg.customPrompt)}
+                ${PromptPresets.reactionBoundaryRules(cfg.customPrompt)}
+                Klip yang paling sesuai instruksi pengguna dan reaksinya tuntas sampai ketawa
+                selesai harus di urutan atas; klip yang berhenti sebelum puncak reaksi turunkan.
 
                 $list
 
@@ -833,6 +873,12 @@ object StoryClipper {
             maxTotal = poolSeconds,
             minClip = 4.0
         ) { c, remaining ->
+            if (PromptPresets.isReactionMode(cfg.customPrompt, c.category) &&
+                remaining < c.duration
+            ) {
+                // Trimming would cut the laugh the boundary stage protected.
+                return@fit null
+            }
             val fitted = tl.fitEnd(c.start, remaining)
             if (fitted != null) {
                 onLog(

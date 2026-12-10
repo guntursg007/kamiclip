@@ -71,6 +71,13 @@ object Prefs {
         sp(ctx).edit().putInt("download_height", height).apply()
     }
 
+    /** Last custom moment prompt, fallback before a project exists. */
+    fun customPrompt(ctx: Context): String = sp(ctx).getString("custom_prompt", "") ?: ""
+
+    fun setCustomPrompt(ctx: Context, prompt: String) {
+        sp(ctx).edit().putString("custom_prompt", prompt).apply()
+    }
+
     fun size(ctx: Context): String = sp(ctx).getString("size", "720") ?: "720"
 
     fun setSize(ctx: Context, size: String) {

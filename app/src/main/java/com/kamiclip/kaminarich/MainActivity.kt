@@ -47,6 +47,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var editKey: EditText
     private lateinit var editUrl: EditText
     private lateinit var editTarget: EditText
+    private lateinit var editPrompt: EditText
+    private lateinit var chipReaction: Button
+    private lateinit var chipFunny: Button
+    private lateinit var chipHighlight: Button
     private lateinit var spinnerModel: Spinner
     private lateinit var spinnerCount: Spinner
     private lateinit var spinnerLayout: Spinner
@@ -98,6 +102,7 @@ class MainActivity : AppCompatActivity() {
     private var lastPreviewSource: String? = null
     private var lastFilesKey = ""
     private var lastProjectsKey = ""
+    private var promptProjectId: String? = null
 
     /** Clip count choices. 0 means "no limit": the AI decides. */
     private val countChoices = listOf(0, 3, 5, 8, 12, 20, 30)
@@ -186,6 +191,7 @@ class MainActivity : AppCompatActivity() {
         btnSubtitle.setOnClickListener { pickSubtitleNow() }
         btnGrant.setOnClickListener { requestAllFiles() }
         btnAnalyze.setOnClickListener { onAnalyze() }
+        setupPromptChips()
         btnRender.setOnClickListener { onRender() }
         btnDownload.setOnClickListener { onDownload() }
         btnPlayPause.setOnClickListener { togglePlay() }
@@ -267,6 +273,10 @@ class MainActivity : AppCompatActivity() {
         editKey = findViewById(R.id.editKey)
         editUrl = findViewById(R.id.editUrl)
         editTarget = findViewById(R.id.editTarget)
+        editPrompt = findViewById(R.id.editPrompt)
+        chipReaction = findViewById(R.id.chipReaction)
+        chipFunny = findViewById(R.id.chipFunny)
+        chipHighlight = findViewById(R.id.chipHighlight)
         spinnerModel = findViewById(R.id.spinnerModel)
         spinnerCount = findViewById(R.id.spinnerCount)
         spinnerLayout = findViewById(R.id.spinnerLayout)
@@ -389,6 +399,8 @@ class MainActivity : AppCompatActivity() {
             keyState.text = getString(R.string.msg_saved)
         }
         editTarget.setText(Prefs.targetSeconds(this).toString())
+        editPrompt.setText(Prefs.customPrompt(this))
+        paintPromptChips()
         val savedCount = Prefs.clipCount(this)
         val idx = countChoices.indexOf(savedCount)
         if (idx >= 0) spinnerCount.setSelection(idx)
@@ -810,6 +822,9 @@ class MainActivity : AppCompatActivity() {
             lastFilesKey = ""
             lastPreviewSource = null
             if (session.project.url.isNotBlank()) editUrl.setText(session.project.url)
+            editPrompt.setText(session.project.prompt)
+            promptProjectId = session.project.id
+            paintPromptChips()
             JobBus.loadSession(session)
             toast(getString(R.string.msg_project_opened, session.project.name))
             refreshProjects(force = true)
@@ -934,6 +949,60 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Quick presets fill the prompt; the user can still edit the words. */
+    private fun setupPromptChips() {
+        val chips = listOf(
+            chipReaction to PromptPresets.REACTION,
+            chipFunny to PromptPresets.FUNNY,
+            chipHighlight to PromptPresets.HIGHLIGHT
+        )
+        chips.forEach { (chip, preset) ->
+            chip.setOnClickListener {
+                editPrompt.setText(preset.instruction)
+                editPrompt.setSelection(editPrompt.text.length)
+                paintPromptChips()
+                savePromptToProject(preset.instruction)
+            }
+        }
+        editPrompt.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(t: android.text.Editable?) = paintPromptChips()
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+        })
+    }
+
+    private fun paintPromptChips() {
+        if (!::editPrompt.isInitialized) return
+        val active = PromptPresets.matching(editPrompt.text.toString())
+        val chips = listOf(
+            chipReaction to PromptPresets.REACTION,
+            chipFunny to PromptPresets.FUNNY,
+            chipHighlight to PromptPresets.HIGHLIGHT
+        )
+        chips.forEach { (chip, preset) ->
+            val on = active?.id == preset.id
+            chip.setBackgroundResource(
+                if (on) R.drawable.btn_gradient else R.drawable.btn_secondary
+            )
+            chip.setTextColor(
+                ContextCompat.getColor(
+                    this, if (on) R.color.accent_ink else R.color.text
+                )
+            )
+        }
+    }
+
+    /** Prompt lives in the active project folder, not just in prefs. */
+    private fun savePromptToProject(prompt: String) {
+        val id = JobBus.state.value.projectId ?: return
+        promptProjectId = id
+        lifecycleScope.launch(Dispatchers.IO) {
+            ProjectStore.list(this@MainActivity)
+                .firstOrNull { it.id == id }
+                ?.let { ProjectStore.savePrompt(it, prompt) }
+        }
+    }
+
     private fun onAnalyze() {
         if (JobBus.state.value.source == null) {
             toast(getString(R.string.msg_no_video))
@@ -965,12 +1034,15 @@ class MainActivity : AppCompatActivity() {
         editTarget.setText(target.toString())
         Prefs.setTargetSeconds(this, target)
         Prefs.setClipCount(this, count)
+        val prompt = editPrompt.text.toString().trim()
+        Prefs.setCustomPrompt(this, prompt)
+        savePromptToProject(prompt)
         // Strict mode needs a real count to aim at; "no limit" cannot be exact.
         if (checkStrict.isChecked && count <= 0) {
             toast(getString(R.string.msg_strict_needs_count))
             return
         }
-        ClipService.startAnalyze(this, count, target, checkStrict.isChecked, checkAutoCut.isChecked)
+        ClipService.startAnalyze(this, count, target, checkStrict.isChecked, checkAutoCut.isChecked, prompt)
     }
 
     private fun onRender() {

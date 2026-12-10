@@ -48,6 +48,7 @@ class ClipService : Service() {
         const val EXTRA_STRICT = "strict"
         const val EXTRA_AUTOCUT = "autocut"
         const val EXTRA_SECONDS = "seconds"
+        const val EXTRA_PROMPT = "prompt"
 
         private const val CHANNEL = "kamiclip_job"
         private const val NOTIF_ID = 4711
@@ -69,13 +70,17 @@ class ClipService : Service() {
             start(ctx, i)
         }
 
-        fun startAnalyze(ctx: Context, count: Int, target: Int, strict: Boolean, autoCut: Boolean) {
+        fun startAnalyze(
+            ctx: Context, count: Int, target: Int, strict: Boolean, autoCut: Boolean,
+            prompt: String = ""
+        ) {
             val i = Intent(ctx, ClipService::class.java)
                 .setAction(ACTION_ANALYZE)
                 .putExtra(EXTRA_COUNT, count)
                 .putExtra(EXTRA_TARGET, target)
                 .putExtra(EXTRA_STRICT, strict)
                 .putExtra(EXTRA_AUTOCUT, autoCut)
+                .putExtra(EXTRA_PROMPT, prompt)
             start(ctx, i)
         }
 
@@ -167,7 +172,8 @@ class ClipService : Service() {
                     intent?.getIntExtra(EXTRA_COUNT, 5) ?: 5,
                     intent?.getIntExtra(EXTRA_TARGET, 60) ?: 60,
                     intent?.getBooleanExtra(EXTRA_STRICT, false) ?: false,
-                    intent?.getBooleanExtra(EXTRA_AUTOCUT, false) ?: false
+                    intent?.getBooleanExtra(EXTRA_AUTOCUT, false) ?: false,
+                    intent?.getStringExtra(EXTRA_PROMPT).orEmpty()
                 )
             }
             ACTION_RENDER -> scope.launch {
@@ -254,7 +260,9 @@ class ClipService : Service() {
         }
     }
 
-    private suspend fun runAnalyze(count: Int, target: Int, strict: Boolean, autoCut: Boolean) {
+    private suspend fun runAnalyze(
+        count: Int, target: Int, strict: Boolean, autoCut: Boolean, prompt: String = ""
+    ) {
         val src = JobBus.state.value.source
         if (src == null) {
             JobBus.fail(Lang.s(R.string.err_no_video_fetch))
@@ -270,6 +278,8 @@ class ClipService : Service() {
             JobBus.fail(Lang.s(R.string.err_no_model))
             return
         }
+        currentProject()?.let { ProjectStore.savePrompt(it, prompt) }
+        if (prompt.isNotBlank()) JobBus.log("Instruksi momen: ${prompt.take(120)}")
         JobBus.begin(JobBus.Kind.ANALYZE, Lang.s(R.string.stage_timeline))
         notify(Lang.s(R.string.stage_timeline), 0)
         try {
@@ -283,7 +293,8 @@ class ClipService : Service() {
                     targetSeconds = target,
                     qc = Prefs.qualityCheck(this),
                     strict = strict,
-                    autoCut = autoCut
+                    autoCut = autoCut,
+                    customPrompt = prompt
                 ),
                 src,
                 JobBus.state.value.transcript,

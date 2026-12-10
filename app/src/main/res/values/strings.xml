@@ -36,7 +36,7 @@
     <string name="label_key">API key</string>
     <string name="endpoint_hint">Endpoint OpenAI-compatible, model vision.</string>
     <string name="default_target">60</string>
-    <string name="version_label">v3.7</string>
+    <string name="version_label">v3.8</string>
     <string name="label_model">Vision model</string>
     <string name="label_count">Jumlah klip maks</string>
     <string name="label_target">Total durasi maks (detik)</string>
@@ -256,4 +256,10 @@
     <string name="msg_project_missing">That project video was not found</string>
     <string name="msg_project_renamed">Project renamed: %1$s</string>
     <string name="log_project_saved">Project saved: %1$s</string>
+    <string name="label_prompt">Mau momen seperti apa?</string>
+    <string name="preset_reaction">Reaction + ketawa</string>
+    <string name="preset_funny">Momen lucu</string>
+    <string name="preset_highlight">Highlight umum</string>
+    <string name="prompt_hint">Contoh: ambil momen yang ada ketawanya, jangan potong sebelum ketawa selesai</string>
+    <string name="prompt_help">Kosongkan kalau bebas. Tersimpan di project ini, dipakai AI saat cari dan potong momen.</string>
 </resources>
