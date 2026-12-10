@@ -89,6 +89,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var resultCard: LinearLayout
     private lateinit var resultMeta: TextView
     private lateinit var clipFilesContainer: LinearLayout
+    private lateinit var projectsContainer: LinearLayout
 
     private var lastRenderedOutput: String? = null
     private var lastLogBlob = ""
@@ -96,6 +97,7 @@ class MainActivity : AppCompatActivity() {
     private var previewJob: Job? = null
     private var lastPreviewSource: String? = null
     private var lastFilesKey = ""
+    private var lastProjectsKey = ""
 
     /** Clip count choices. 0 means "no limit": the AI decides. */
     private val countChoices = listOf(0, 3, 5, 8, 12, 20, 30)
@@ -136,6 +138,14 @@ class MainActivity : AppCompatActivity() {
                 return@launch
             }
             JobBus.setTranscript(text)
+            // The attached script belongs to the project folder too.
+            JobBus.state.value.projectId?.let { id ->
+                withContext(Dispatchers.IO) {
+                    ProjectStore.list(this@MainActivity)
+                        .firstOrNull { it.id == id }
+                        ?.let { ProjectStore.saveTranscript(it, text) }
+                }
+            }
             val lines = text.lines().size
             subInfo.text = getString(R.string.sub_loaded, lines)
             toast(getString(R.string.sub_loaded, lines))
@@ -207,6 +217,7 @@ class MainActivity : AppCompatActivity() {
             JobBus.setChoice(DurationAdvice.Choice.SUGGESTED)
         }
         updateLayoutPreview(0)
+        refreshProjects(force = true)
         animateCardsIn()
         observeJob()
         handleShareIntent(intent)
@@ -233,6 +244,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // The user may have just returned from the "All files access" screen.
         refreshStorageState()
+        refreshProjects()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -297,6 +309,7 @@ class MainActivity : AppCompatActivity() {
         resultCard = findViewById(R.id.resultCard)
         resultMeta = findViewById(R.id.resultMeta)
         clipFilesContainer = findViewById(R.id.clipFilesContainer)
+        projectsContainer = findViewById(R.id.projectsContainer)
     }
 
     /**
@@ -544,6 +557,7 @@ class MainActivity : AppCompatActivity() {
             showResult(out, s.clips.size)
         }
         renderAdvice(s)
+        if ((s.projectId ?: "") != lastProjectsKey && !busy) refreshProjects()
         val filesKey = s.outputs.joinToString("|") { it.uri + it.name }
         if (filesKey != lastFilesKey) {
             lastFilesKey = filesKey
@@ -742,6 +756,90 @@ class MainActivity : AppCompatActivity() {
             }
             clipsContainer.addView(v)
         }
+    }
+
+
+    /** Project list: open an old session or rename it. Newest first. */
+    private fun refreshProjects(force: Boolean = false) {
+        lifecycleScope.launch {
+            val projects = withContext(Dispatchers.IO) { ProjectStore.list(this@MainActivity) }
+            val activeId = JobBus.state.value.projectId ?: ""
+            val key = activeId + "|" + projects.joinToString("|") { it.id + it.name + it.updatedAt }
+            if (!force && key == lastProjectsKey) return@launch
+            lastProjectsKey = activeId
+            projectsContainer.removeAllViews()
+            if (projects.isEmpty()) {
+                val tv = TextView(this@MainActivity)
+                tv.text = getString(R.string.project_empty)
+                tv.setTextColor(androidx.core.content.ContextCompat.getColor(
+                    this@MainActivity, R.color.muted_dim))
+                tv.textSize = 12f
+                tv.setPadding(0, 10, 0, 0)
+                projectsContainer.addView(tv)
+                return@launch
+            }
+            val fmt = java.text.SimpleDateFormat("d MMM yyyy HH:mm", java.util.Locale("id"))
+            projects.forEach { proj ->
+                val v = layoutInflater.inflate(R.layout.item_project, projectsContainer, false)
+                v.findViewById<TextView>(R.id.projectName).text = proj.name
+                val active = if (proj.id == activeId) " · " + getString(R.string.project_active) else ""
+                v.findViewById<TextView>(R.id.projectMeta).text =
+                    "${VttParser.fmtT(proj.duration)} · ${fmt.format(java.util.Date(proj.updatedAt))}$active"
+                v.findViewById<Button>(R.id.projectOpen).setOnClickListener { openProject(proj) }
+                v.findViewById<Button>(R.id.projectRename).setOnClickListener { renameProject(proj) }
+                projectsContainer.addView(v)
+            }
+        }
+    }
+
+    private fun openProject(proj: ProjectStore.Project) {
+        if (JobBus.state.value.busy) {
+            toast(getString(R.string.msg_busy))
+            return
+        }
+        lifecycleScope.launch {
+            val session = withContext(Dispatchers.IO) {
+                ProjectStore.open(this@MainActivity, proj)
+            }
+            if (session == null) {
+                toast(getString(R.string.msg_project_missing))
+                return@launch
+            }
+            lastRenderedOutput = null
+            lastClipsKey = ""
+            lastFilesKey = ""
+            lastPreviewSource = null
+            if (session.project.url.isNotBlank()) editUrl.setText(session.project.url)
+            JobBus.loadSession(session)
+            toast(getString(R.string.msg_project_opened, session.project.name))
+            refreshProjects(force = true)
+            rootScroll.post { rootScroll.smoothScrollTo(0, 0) }
+        }
+    }
+
+    private fun renameProject(proj: ProjectStore.Project) {
+        val input = EditText(this)
+        input.setText(proj.name)
+        input.setSelection(input.text.length)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.rename_title)
+            .setView(input)
+            .setPositiveButton(R.string.btn_save) { _, _ ->
+                val newName = input.text.toString().trim()
+                if (newName.isBlank()) return@setPositiveButton
+                lifecycleScope.launch {
+                    val updated = withContext(Dispatchers.IO) {
+                        ProjectStore.rename(proj, newName)
+                    }
+                    if (JobBus.state.value.projectId == updated.id) {
+                        JobBus.setProjectName(updated.name)
+                    }
+                    toast(getString(R.string.msg_project_renamed, updated.name))
+                    refreshProjects(force = true)
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 
     private fun selectedModel(): String {
