@@ -11,8 +11,8 @@ android {
         applicationId = "com.kamiclip.kaminarich"
         minSdk = 24
         targetSdk = 35
-        versionCode = 17
-        versionName = "3.6"
+        versionCode = 18
+        versionName = "3.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
