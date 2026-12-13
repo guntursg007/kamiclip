@@ -214,6 +214,13 @@
     <string name="err_yt_no_stream_counts">(progressive=%1$d, videoOnly=%2$d, audio=%3$d)</string>
     <string name="err_yt_no_stream_hint">The video may be age-restricted, region-locked, or need a login.</string>
     <string name="err_yt_extract">Extraction failed: %1$s</string>
+    <string name="log_yt_fresh_url">Download URL expired/broke. Re-extracting for a fresh URL (round %1$d/%2$d), resuming from the last byte...</string>
+    <string name="log_yt_round_retry">Broke: %1$s. Retrying with a fresh URL, partial file kept...</string>
+    <string name="log_yt_resume">%1$s: resuming download from %2$s%3$s, not restarting from zero.</string>
+    <string name="log_yt_already">%1$s: already fully downloaded (%2$s), reusing it.</string>
+    <string name="log_yt_chunk_retry">%1$s broke at %2$s, resuming from the last byte (try %3$d/%4$d)...</string>
+    <string name="log_yt_restart_changed">%1$s: fresh URL serves a different file size, restarting this file.</string>
+    <string name="err_download_failed">%1$s download broke at %2$s and did not finish after repeated tries with fresh URLs (%3$s). The partial file is kept: press Render again to resume from the last position, not from zero. If it keeps happening, check the connection/DNS.</string>
     <string name="check_strict">Mode ketat: jumlah klip harus pas</string>
     <string name="strict_hint">Kalau bahan tidak cukup, log bilang kurangnya berapa. Klip tidak dikarang.</string>
     <string name="check_auto_cut">Buang jeda: sisakan bagian bicara</string>
