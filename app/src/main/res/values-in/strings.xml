@@ -214,6 +214,13 @@
     <string name="err_yt_no_stream_counts">(progresif=%1$d, videoOnly=%2$d, audio=%3$d)</string>
     <string name="err_yt_no_stream_hint">Kemungkinan video dibatasi usia, region, atau butuh login.</string>
     <string name="err_yt_extract">Ekstraksi gagal: %1$s</string>
+    <string name="log_yt_fresh_url">URL unduhan kedaluwarsa/putus. Ekstraksi ulang untuk URL segar (putaran %1$d/%2$d), lanjut dari byte terakhir...</string>
+    <string name="log_yt_round_retry">Putus: %1$s. Mencoba lagi dengan URL segar, file parsial dipertahankan...</string>
+    <string name="log_yt_resume">%1$s: melanjutkan unduhan dari %2$s%3$s, tidak mengulang dari nol.</string>
+    <string name="log_yt_already">%1$s: sudah terunduh lengkap (%2$s), dipakai lagi.</string>
+    <string name="log_yt_chunk_retry">%1$s putus di %2$s, lanjut dari byte terakhir (percobaan %3$d/%4$d)...</string>
+    <string name="log_yt_restart_changed">%1$s: ukuran file di URL segar berbeda, unduhan file ini dimulai ulang.</string>
+    <string name="err_download_failed">Unduhan %1$s putus di %2$s dan belum selesai setelah dicoba berulang kali dengan URL segar (%3$s). File parsial disimpan: tekan Render lagi untuk melanjutkan dari posisi terakhir, bukan dari nol. Kalau terus berulang, cek koneksi/DNS.</string>
     <string name="check_strict">Mode ketat: jumlah klip harus pas</string>
     <string name="strict_hint">Kalau bahan tidak cukup, log bilang kurangnya berapa. Klip tidak dikarang.</string>
     <string name="check_auto_cut">Buang jeda: sisakan bagian bicara</string>
