@@ -621,7 +621,7 @@ object YouTubeExtractor {
         onLog(Lang.s(R.string.log_yt_done, label, mb(dest.length()), "%.0f".format(secs)))
     }
 
-    /** Total size from a Content-Range header ("bytes 0-99/1234" or "bytes */1234"). */
+    // Total size from a Content-Range header, the part after the slash.
     private fun parseRangeTotal(header: String?): Long {
         if (header.isNullOrBlank()) return -1
         return header.substringAfter('/', "").trim().toLongOrNull() ?: -1
